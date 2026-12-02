@@ -23,12 +23,12 @@ Elliptic 데이터셋에서 불법 거래를 탐지하는 기계학습 팀 프�
 | E1 | 규칙 기반, 얕은 결정 트리 | 도메인 규칙 F1 0.09~0.14, 깊이 2 트리 0.739 |
 | E2 | LogReg / Random Forest / LightGBM | LightGBM(165개 피처) F1 0.825, PR-AUC 0.808 |
 | E3 | 엣지리스트로 만든 그래프 피처 | 최고 F1 0.827. 기존 집계 피처 위에서는 거의 늘지 않는다 |
-| X1 | 피처 범위별 기여도 | 거래 자체 21개 0.354, 주소 통계 72개 0.774, 거래 시점에 계산 가능한 57개 0.557 |
+| X1 | 피처 범위별 기여도 | F1이 거래 자체 21개 0.357, 주소 통계 72개 0.773, 거래 시점에 계산 가능한 57개 0.545 |
 | X2 | 학습·테스트 구간 주소 중복 | 테스트 불법 거래 1,083건 중 학습 구간 주소 공유 5건. 합법 거래는 35~42 구간의 37%가 공유 |
-| X3 | GraphSAGE 대 같은 피처의 MLP 대 엣지를 섞은 그래프 | 165개 피처에서 PR-AUC가 MLP 0.675, GraphSAGE 0.736, 섞은 그래프 0.553, LightGBM 0.809 |
+| X3 | GraphSAGE 대 같은 피처의 MLP 대 엣지를 섞은 그래프 (양방향 엣지, 이후 거래 포함) | 165개 피처에서 PR-AUC가 MLP 0.675, GraphSAGE 0.736, 섞은 그래프 0.553, LightGBM 0.809 |
 | X4 | 주소 단위(Elliptic++)에서 누수 있는 피처와 없는 피처 | 시간 분할을 지키면 LightGBM F1 0.431 대 0.419 |
 | X5 | 폐쇄 전후 불법 거래의 피처 변화 | 깊이 2 트리 규칙을 만족하는 불법 거래가 35~42 구간 69.9%, 43~49 구간 0.0% |
-| X6 | GAT, GNN 임베딩 + LightGBM | 원 피처 + GAT 임베딩의 PR-AUC가 거래 자체 21개에서 0.419 → 0.584, 설정 B에서 0.594 → 0.612, 설정 A에서 0.808 → 0.714 |
+| X6 | GAT, GNN 임베딩 + LightGBM (과거 방향 엣지만) | 원 피처 + GAT 임베딩의 PR-AUC가 거래 자체 21개에서 0.422 → 0.605, 설정 B에서 0.587 → 0.617, 설정 A에서 0.808 → 0.702. GraphSAGE 단독은 MLP를 넘지 못한다 |
 | E6b-B | 설정 B, label 없이 anomaly score (detector 8종) | 최고 BIRCH PR-AUC 0.299 (random 0.065). 8종 모두 score 방향이 반대 |
 | E7 | 설정 B, train label 1-100%만 공개 (Self-training, Label Spreading, cluster 방법, Active learning) | label 1% Self-training 0.544 대 LightGBM 0.489. 5-10%는 label 100% LightGBM(0.593)과 우열 판정 불가 |
 | E7c·E7d | 설정 B, hyperparameter config·variant 탐색, test 기간 unlabeled 거래로 adaptation | 일관된 개선 없음 |
@@ -39,6 +39,8 @@ Elliptic 데이터셋에서 불법 거래를 탐지하는 기계학습 팀 프�
 43번째 time step(다크마켓 폐쇄로 해석되는 시점) 이후에는 모든 방법의 F1이 0.1 아래로 떨어진다. X1에서 사후 최적 임계값으로도 F1 0.2를 넘지 못해, 임계값이 아니라 순위의 실패다. X5에서 원인을 확인했다. 폐쇄 전 불법 거래의 대부분은 수명이 짧은 입력 주소에서 나오는데, 폐쇄 후 불법 거래에는 이 유형이 없다.
 
 자세한 분석은 [docs/01_문제재정의_문헌_데이터.md](docs/01_문제재정의_문헌_데이터.md)에 있다. 설정 B의 unsupervised·semi-supervised와 43번째 time step 이후 분석은 [docs/02_설정B_unsupervised_semi_supervised.md](docs/02_설정B_unsupervised_semi_supervised.md)에 있다.
+
+최종 보고서는 [report/final_report.pdf](report/final_report.pdf)다. 원고는 `report/final_report.md`이고 `bash report/build.sh`로 PDF와 Word 문서를 만든다(pandoc, tectonic 필요).
 
 ## 구성
 
@@ -79,6 +81,14 @@ e9_hedge.py                 E9 Baseline model + multi-input specialist model
 theory_checks.py            docs/02 8장의 이론 점검
 report_tables.py            docs/02의 표를 results/에서 채운다 (--check: 맞는지만 확인)
 report_figures.py           docs/02의 그림 (figures/fig01-09)
+feature_engineering.py      설정 B 가공 feature (shape, pred, pct)
+fe_experiment.py            가공 feature 묶음 비교와 LightGBM regularization
+forward_cv.py               time step 1~34 안의 time series cross-validation
+run_setting_b_all.ipynb     scorecard + LightGBM ensemble: feature 가공, CV, test 채점, tuning, 오류 분석
+blend_extras.py, blend_tuned_test.py  위 notebook 5~6단계의 원본 script (원래 notebook 파일이 있어야 실행된다)
+report_checks.py            최종 보고서의 보조 수치 (results/report_checks.json)
+final_report_figures.py     최종 보고서의 그림 (report/figures/)
+report/                     최종 보고서 원고, 그림, 빌드 script
 tests/                      설정 B 실험과 docs/02 표의 테스트 (pytest)
 results/                    실험 결과 CSV
 figures/                    그림

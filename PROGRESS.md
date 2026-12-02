@@ -2,6 +2,36 @@
 
 최신 항목이 위에 온다. 수치의 출처는 `results/`의 CSV다.
 
+## 2026-12-02
+
+### 최종 보고서
+
+- 원고 `report/final_report.md`, 조판 `bash report/build.sh`(pandoc + tectonic, 수식은 LaTeX). 결과물은 `report/final_report.pdf`와 `.docx`다.
+- 그림 19개는 `final_report_figures.py`가 `results/`의 CSV에서 만든다. CSV에 없는 보조 수치(분할별 건수, decision tree 깊이별 F1, feature 안정성, PCA 설명 분산 등)는 `report_checks.py`가 `results/report_checks.json`으로 저장한다.
+- 보고서 수치는 `requirements.txt`의 고정 버전 환경에서 얻은 값을 기준으로 한다. scikit-learn 1.9.1, numpy 2.5.4, pandas 3.1.1 환경에서는 feature 57개 LightGBM의 PR-AUC가 0.599이고 고정 버전에서는 0.585다. docs/01과 11-13 항목의 0.599, 0.809는 앞의 환경에서 나온 값이다.
+- `results/x1_feature_scope.csv`와 `results.csv`의 X1 행을 고정 버전에서 다시 실행한 값으로 바꿨다(tx 0.418, addr 0.783, tx+nbr_in 0.585, all 0.808).
+- `run_setting_b_all.ipynb`를 고정 버전에서 다시 실행했다. `fe_summary.csv`와 `forward_cv_test.csv`는 저장소 값과 같고, ensemble은 소수 셋째 자리에서 다르다(tuning 전 test PR-AUC 0.641 대 0.640, threshold 0.319 대 0.326). 보고서는 저장소의 `blend_*.csv` 값을 그대로 쓴다. 재실행의 4단계 출력은 `results/m_*.csv`, `m_final_summary.json`으로 넣었다. `m_stability.csv`가 "후보 180개(`relp_` 6개 포함) 중 30개 제외"의 근거다.
+
+### X6 재실행: 과거 방향 edge만 사용
+
+11-27의 X3, X6은 edge를 양방향으로 넣어 GNN이 이후 거래의 feature까지 모았다. 설정 B의 조건(거래 시점에 알 수 있는 정보만)과 맞지 않는다. `x3_gnn.build_edge_index`에 `direction` 인자를 추가하고 X6을 과거 방향(이전 거래 → 이 거래)만으로 다시 실행했다. X3은 양방향 그대로 두고 docstring에 이 점을 적었다.
+
+PR-AUC(35~49, seed 10개 평균)는 다음과 같다.
+
+| 피처셋 | 원 피처 LightGBM | MLP | GraphSAGE | GAT | 원 피처 + GAT 임베딩 |
+|---|---|---|---|---|---|
+| tx (21) | 0.422 | 0.452 | 0.455 | 0.353 | 0.605 |
+| time (57, 설정 B) | 0.587 | 0.530 | 0.492 | 0.349 | 0.617 |
+| all (165, 설정 A) | 0.808 | 0.675 | 0.677 | 0.610 | 0.702 |
+
+- 과거 방향만 쓰면 GraphSAGE가 MLP를 넘지 못한다(tx 0.455 대 0.452). 양방향에서 보였던 0.519는 이후 거래 정보에서 나온 이득이다.
+- 원 피처 + GAT 임베딩은 tx에서 seed 10개 모두, time에서 10개 중 9개가 원 피처 LightGBM보다 높다. all에서는 10개 모두 낮다.
+
+### 확인된 문제
+
+- `blend_extras.py`, `blend_tuned_test.py`는 저장소에 없는 `m_setting_b_model.ipynb`와 `results/m_test_predictions.csv`를 읽어 단독으로 실행되지 않는다. 같은 내용은 `run_setting_b_all.ipynb` 5~6단계에 있다.
+- ensemble의 test PR-AUC 0.640 가운데 0.631까지는 feature 57개에 regularization만 적용해도 나온다(`fe_summary.csv` B0 time, LightGBM 규제).
+
 ## 2026-11-27
 
 ### X6: GAT, 그리고 GNN 임베딩 + LightGBM

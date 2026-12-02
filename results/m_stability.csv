@@ -1,0 +1,181 @@
+﻿피처,추세 |ρ|,η²,의미,시점에 따라 변함
+local_0,0.1072,0.0244,Transaction Volume,False
+local_1,0.4743,0.0211,Fees,True
+local_2,0.41,0.1924,,True
+local_3,0.119,0.0012,Number of inputs,False
+local_4,0.0658,0.0007,Number of outputs,False
+local_5,0.0982,0.0014,Number of unique input addresses,False
+local_6,0.0661,0.0014,,False
+local_7,0.0201,0.0245,Minimum of input values,False
+local_8,0.1003,0.0242,Maximum of input values,False
+local_9,0.1345,0.0006,Standard deviation of input values,False
+local_10,0.0866,0.0245,Mean of input values,False
+local_11,0.0132,0.0109,Pearson correlation between input values and indices,False
+local_12,0.0111,0.0104,Spearman correlation between input values and indices,False
+local_13,0.0655,0.0007,Number of unique output addresses,False
+local_14,0.0013,0.0035,,False
+local_15,0.0733,0.0017,Minimum of output values,False
+local_16,0.1028,0.025,Maximum of output values,False
+local_17,0.0902,0.0314,Standard deviation of output values,False
+local_18,0.1018,0.0333,Mean of output values,False
+local_19,0.0907,0.0266,Pearson correlation between output values and indices,False
+local_20,0.0955,0.0268,Spearman correlation between output values and indices,False
+agg_0,0.0122,0.0146,Minimum value of input txs,False
+agg_1,0.0749,0.0167,Maximum value of input txs,False
+agg_2,0.1275,0.0079,Standard deviation of value of input txs,False
+agg_3,0.0642,0.0165,Mean value of input txs,False
+agg_4,0.0025,0.0018,Pearson correlation between value of input txs and indices,False
+agg_5,0.0021,0.0017,Spearman correlation between value of input txs and indices,False
+agg_6,0.9916,0.92,Minimum height of input txs,True
+agg_7,0.9972,0.982,Maximum height of input txs,True
+agg_8,0.1161,0.0482,Standard deviation of height of input txs,False
+agg_9,0.9947,0.9736,Mean height of input txs,True
+agg_10,0.0359,0.0066,Pearson correlation between height of input txs and indices,False
+agg_11,0.038,0.0067,Spearman correlation between height of input txs and indices,False
+agg_12,0.4716,0.0662,Minimum fee of input txs,True
+agg_13,0.4156,0.0374,Maximum fee of input txs,True
+agg_14,0.003,0.014,Standard deviation of fee of input txs,False
+agg_15,0.4445,0.058,Mean fee of input txs,True
+agg_16,0.0017,0.0009,Pearson correlation between fee of input txs and indices,False
+agg_17,0.004,0.001,Spearman correlation between fee of input txs and indices,False
+agg_18,0.4016,0.1891,,True
+agg_19,0.355,0.1594,,True
+agg_20,0.0008,0.0112,,False
+agg_21,0.4005,0.1983,,True
+agg_22,0.0028,0.001,,False
+agg_23,0.0028,0.001,,False
+agg_24,0.0703,0.0045,Minimum number of inputs of input txs,False
+agg_25,0.0914,0.0036,Maximum number of inputs of input txs,False
+agg_26,0.0967,0.0026,Standard deviation of number of inputs of input txs,False
+agg_27,0.0938,0.0042,Mean number of inputs of input txs,False
+agg_28,0.0336,0.008,Pearson correlation between number of inputs of input txs and indices,False
+agg_29,0.0348,0.0081,Spearman correlation between number of inputs of input txs and indices,False
+agg_30,0.0266,0.0152,Minimum number of outputs of input txs,False
+agg_31,0.0131,0.03,Maximum number of outputs of input txs,False
+agg_32,0.066,0.0196,Standard deviation of number of outputs of input txs,False
+agg_33,0.0109,0.0268,Mean number of outputs of input txs,False
+agg_34,0.0265,0.0032,Pearson correlation between number of outputs of input txs and indices,False
+agg_35,0.0261,0.0033,Spearman correlation between number of outputs of input txs and indices,False
+cnt_n_in,0.119,0.0012,,False
+cnt_n_out,0.0658,0.0007,,False
+cnt_u_in,0.0982,0.0014,,False
+cnt_u_out,0.0655,0.0007,,False
+cnt_1in1out,0.0744,0.019,,False
+cnt_1out,0.0501,0.0133,,False
+cnt_2out,0.0009,0.034,,False
+cnt_out_minus_in,0.0443,0.0008,,False
+cnt_log_out_in,0.0625,0.0174,,False
+cnt_in_addr_per_input,0.0634,0.007,,False
+cnt_out_addr_per_output,0.0065,0.0013,,False
+val_log_total,0.1072,0.0891,,False
+val_log_fee,0.4743,0.2352,,True
+val_fee_frac,0.2287,0.0331,,True
+val_feerate_est,0.5517,0.173,,True
+val_fee_per_output,0.4579,0.0113,,True
+val_out_max_share,0.0215,0.0183,,False
+val_out_min_share,0.0484,0.0148,,False
+val_in_max_share,0.0077,0.0172,,False
+val_in_min_share,0.0223,0.0366,,False
+val_log_out_max,0.1028,0.0887,,False
+val_log_out_min,0.0733,0.0516,,False
+val_log_in_max,0.1003,0.0869,,False
+val_round_total,0.0237,0.0288,,False
+val_round_out_max,0.0161,0.0178,,False
+val_round_out_min,0.0429,0.0324,,False
+val_round_fee,0.3493,0.1606,,True
+age_young,0.0151,0.0015,,False
+age_old,0.0686,0.0512,,False
+age_mean,0.0573,0.0143,,False
+age_span,0.109,0.0611,,False
+age_log_young,0.0151,0.0412,,False
+age_log_old,0.0686,0.0386,,False
+age_young_lt_window,0.0463,0.0261,,False
+age_young_lt_day,0.0302,0.0112,,False
+rel_feerate,0.1113,0.053,,False
+relp_feerate,0.174,0.2227,,True
+rel_fee,0.1008,0.0398,,False
+relp_fee,0.0312,0.1781,,True
+rel_total,0.0067,0.0208,,False
+relp_total,0.0339,0.1898,,True
+rel_out_max,0.0027,0.0206,,False
+relp_out_max,0.0307,0.1906,,True
+rel_out_min,0.012,0.011,,False
+relp_out_min,0.0098,0.1315,,False
+rel_in_max,0.0018,0.0209,,False
+relp_in_max,0.0278,0.1878,,True
+rel_feerate_rank,0.0005,0.0,,False
+rel_total_rank,0.0001,0.0,,False
+anc_in_share,0.0062,0.0204,,False
+anc_has_parent,0.063,0.0198,,False
+anc_chain_1in1out,0.0744,0.0187,,False
+anc_chain_1in,0.0446,0.1822,,True
+anc_depth,0.1254,0.2382,,True
+anc_p1_age_young,0.0322,0.001,,False
+anc_p1_age_old,0.0896,0.0225,,False
+anc_p1_is_1in1out,0.0249,0.0033,,False
+anc_p1_is_1out,0.002,0.0034,,False
+anc_p1_n_out,0.0121,0.0404,,False
+anc_p1_n_in,0.1099,0.0089,,False
+anc_p1_log_total,0.0248,0.0968,,False
+anc_p1_feerate,0.5282,0.1748,,True
+anc_p1_out_max_share,0.0119,0.0324,,False
+par_log_value_mean,0.0642,0.0798,,False
+par_log_fee_mean,0.4445,0.137,,True
+par_value_ratio,0.0762,0.0141,,False
+par_fee_ratio,0.0961,0.014,,False
+rel_par_value,0.0238,0.0151,,False
+rel_par_fee,0.0807,0.038,,False
+par_min_n_in,0.0703,0.0045,,False
+par_max_n_in,0.0914,0.0036,,False
+par_min_n_out,0.0266,0.0152,,False
+par_max_n_out,0.0131,0.03,,False
+par_all_1out,0.0126,0.0017,,False
+par_all_1in,0.1041,0.0316,,False
+par_coinbase,0.0056,0.0003,,False
+p_in_deg,0.09,0.0007,,False
+p_pred_in_deg_mean,0.1021,0.0072,,False
+p_pred_in_deg_max,0.1089,0.0058,,False
+p_anc2,0.1048,0.0034,,False
+p_peel_chain,0.0352,0.1801,,True
+pin_local_0,0.0145,0.0167,,False
+pin_local_1,0.3431,0.0814,,True
+pin_local_2,0.3362,0.1523,,True
+pin_local_3,0.0106,0.0072,,False
+pin_local_4,0.0492,0.0305,,False
+pin_local_5,0.0013,0.0063,,False
+pin_local_6,0.036,0.0013,,False
+pin_local_7,0.0155,0.0165,,False
+pin_local_8,0.0091,0.0165,,False
+pin_local_9,0.0193,0.0018,,False
+pin_local_10,0.0045,0.0165,,False
+pin_local_11,0.034,0.013,,False
+pin_local_12,0.0314,0.0138,,False
+pin_local_13,0.0497,0.0306,,False
+pin_local_14,0.0636,0.0125,,False
+pin_local_15,0.0165,0.0037,,False
+pin_local_16,0.0176,0.018,,False
+pin_local_17,0.0173,0.026,,False
+pin_local_18,0.0284,0.0316,,False
+pin_local_19,0.0847,0.0293,,False
+pin_local_20,0.0897,0.0305,,False
+p2in_local_0,0.0149,0.0189,,False
+p2in_local_1,0.3489,0.089,,True
+p2in_local_2,0.3392,0.1573,,True
+p2in_local_3,0.0065,0.0113,,False
+p2in_local_4,0.05,0.0426,,False
+p2in_local_5,0.0005,0.0098,,False
+p2in_local_6,0.0214,0.0122,,False
+p2in_local_7,0.0104,0.0193,,False
+p2in_local_8,0.009,0.0188,,False
+p2in_local_9,0.0172,0.0123,,False
+p2in_local_10,0.0062,0.0193,,False
+p2in_local_11,0.0334,0.0154,,False
+p2in_local_12,0.0201,0.0165,,False
+p2in_local_13,0.0504,0.0428,,False
+p2in_local_14,0.0634,0.0133,,False
+p2in_local_15,0.0228,0.0049,,False
+p2in_local_16,0.0123,0.0193,,False
+p2in_local_17,0.0155,0.0257,,False
+p2in_local_18,0.0262,0.0313,,False
+p2in_local_19,0.1152,0.0392,,False
+p2in_local_20,0.1193,0.0411,,False
