@@ -19,13 +19,10 @@ abstract: |
 | | pandas | 2.3.3 |
 | | scikit-learn | 1.7.2 |
 | | lightgbm | 4.7.0 |
-| | matplotlib | 3.10.7 |
-| | networkx | 3.5 |
-| | scipy, joblib | 버전을 고정하지 않았다. scikit-learn과 함께 설치된다 (확인한 환경에서는 1.18.1, 1.6.0) |
+| | matplotlib, networkx | 3.10.7, 3.5 |
+| | scipy, joblib | 고정하지 않았다 (확인한 환경에서는 1.18.1, 1.6.0) |
 | notebook 실행 | nbconvert, ipykernel | 7.17.2, 7.4.0 |
-| test 실행 | pytest | 버전을 고정하지 않았다 |
-| GNN 실험 | torch | 2.11.0 (CUDA 12.8 wheel) |
-| | torch_geometric | 2.8.1 |
+| GNN 실험 | torch, torch_geometric | 2.11.0 (CUDA 12.8 wheel), 2.8.1 |
 
 : 표 1. 실행 환경의 라이브러리 버전
 
@@ -631,7 +628,7 @@ python e3_graph_features.py        # 6.7절: graph feature
 python e1_rules.py                 # 규칙과 decision tree (e2, e3 결과를 읽는다)
 python x1_feature_scope.py         # 4.2절: feature 묶음별 성능
 jupyter nbconvert --to notebook --execute run_setting_b_all.ipynb
-                                   # 6.2~6.5절: fe_experiment.py, forward_cv.py를 실행하고 ensemble을 만든다
+                                   # 6.2~6.5절: fe_experiment.py, forward_cv.py 실행 후 ensemble
 python e6b_improved.py --setting B # 6.6절: unsupervised
 python e7_semi_supervised.py       # 6.6절: semi-supervised
 python e7c_search.py --stage 1     # 6.6절: e7c_confirm.py까지가 seed 6개 비교에 쓰는 예측을 만든다
