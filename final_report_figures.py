@@ -374,10 +374,10 @@ def fig13_tuning():
     middle.set_ylim(0, 1.25)
     middle.legend(frameon=False, fontsize=8.5, loc="upper center")
     names = {"클래스 가중 balanced (현재)": "class\nweight", "언더샘플링 1:3": "under-\nsample\n1:3",
-             "언더샘플링 1:1": "under-\nsample\n1:1", "가중 없음": "none"}
-    rows = imbalance[imbalance["이름"].isin(names)].set_index("이름").loc[list(names)]
+             "가중 √(음성/양성) = 2.8": "sqrt\nweight", "언더샘플링 1:1": "under-\nsample\n1:1", "가중 없음": "none"}
+    rows = imbalance.set_index("이름").loc[list(names)]
     label_bars(right, right.bar([names[n] for n in rows.index], rows["PR-AUC 평균"], 0.6,
-                                color=[BLUE, GRAY, GRAY, GRAY]), dy=0.001, size=8)
+                                color=[BLUE] + [GRAY] * 4), dy=0.001, size=8)
     right.set_ylabel("ensemble CV PR-AUC")
     right.set_ylim(0.74, 0.79)
     right.tick_params(axis="x", labelsize=8.5)

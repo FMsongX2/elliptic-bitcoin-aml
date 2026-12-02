@@ -10,7 +10,15 @@
 - 그림 19개는 `final_report_figures.py`가 `results/`의 CSV에서 만든다. CSV에 없는 보조 수치(분할별 건수, decision tree 깊이별 F1, feature 안정성, PCA 설명 분산 등)는 `report_checks.py`가 `results/report_checks.json`으로 저장한다.
 - 보고서 수치는 `requirements.txt`의 고정 버전 환경에서 얻은 값을 기준으로 한다. scikit-learn 1.9.1, numpy 2.5.4, pandas 3.1.1 환경에서는 feature 57개 LightGBM의 PR-AUC가 0.599이고 고정 버전에서는 0.585다. docs/01과 11-13 항목의 0.599, 0.809는 앞의 환경에서 나온 값이다.
 - `results/x1_feature_scope.csv`와 `results.csv`의 X1 행을 고정 버전에서 다시 실행한 값으로 바꿨다(tx 0.418, addr 0.783, tx+nbr_in 0.585, all 0.808).
-- `run_setting_b_all.ipynb`를 고정 버전에서 다시 실행했다. `fe_summary.csv`와 `forward_cv_test.csv`는 저장소 값과 같고, ensemble은 소수 셋째 자리에서 다르다(tuning 전 test PR-AUC 0.641 대 0.640, threshold 0.319 대 0.326). 보고서는 저장소의 `blend_*.csv` 값을 그대로 쓴다. 재실행의 4단계 출력은 `results/m_*.csv`, `m_final_summary.json`으로 넣었다. `m_stability.csv`가 "후보 180개(`relp_` 6개 포함) 중 30개 제외"의 근거다.
+- `run_setting_b_all.ipynb`를 고정 버전(서버, Linux)에서 다시 실행했다. `fe_summary.csv`와 `forward_cv_test.csv`는 저장소 값과 같고, ensemble은 소수 셋째 자리에서 다르다. 병렬 작업 수를 15개와 3개로 바꿔 두 번 실행해도 서버에서는 같은 값이 나왔으므로, 저장소 값과의 차이는 실행한 컴퓨터의 차이다. 원인은 확인하지 못했다.
+
+  | | 저장소 (`blend_*.csv`) | 서버 재실행 |
+  |---|---|---|
+  | tuning 전 CV PR-AUC / test PR-AUC / threshold | 0.779 / 0.640 / 0.326 | 0.780 / 0.641 / 0.319 |
+  | tuning 후 CV PR-AUC / test PR-AUC / threshold | 0.793 / 0.640 / 0.316 | 0.790 / 0.647 / 0.305 |
+  | tuning으로 오른 CV PR-AUC (채택 기준 0.01) | 0.014, 채택 | 0.009, 기준 미달 |
+
+  보고서는 저장소의 `blend_*.csv` 값을 그대로 쓰고, 1장과 6.5절에 재실행 값을 함께 적었다. 재실행 결과는 `results/rerun_pinned/`에, 4단계 출력은 `results/m_*.csv`와 `m_final_summary.json`에 넣었다. `m_stability.csv`가 "후보 180개(`relp_` 6개 포함) 중 30개 제외"의 근거다.
 
 ### X6 재실행: 과거 방향 edge만 사용
 

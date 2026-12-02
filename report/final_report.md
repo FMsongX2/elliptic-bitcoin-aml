@@ -35,8 +35,8 @@ python build_feature_semantics.py     # feature 의미 표 (인터넷 연결 필
 ```
 
 - **데이터**: Elliptic dataset[1]은 용량(약 680MB)과 license(CC BY-NC-ND 4.0) 때문에 제출물에 넣지 않았다. `download_elliptic.py`가 Kaggle 또는 PyTorch Geometric 공개 mirror에서 원본 CSV 3개를 받아 행 수를 검증한다.
-- **환경별 실행 범위**: 4.2절, 6.1~6.5절, 6.7절의 수치는 표 1의 라이브러리 버전에서 실행한 결과다. 6.6절과 6.8절의 unsupervised, semi-supervised, 재학습 실험과 표 7의 BIRCH는 표 1의 버전에서 다시 실행하지 않고, 팀이 앞서 구해 둔 결과 파일을 썼다. 이 가운데 cluster를 쓰는 방법은 scikit-learn 1.7.2와 1.9.1에서 실행했으며, 버전에 따라 PR-AUC가 달라질 수 있다.
-- **다시 실행했을 때의 차이**: ensemble(6.4~6.5절)의 결과는 다시 실행하면 소수 셋째 자리에서 달라질 수 있다. 표 1의 버전에서 notebook을 다시 실행했을 때 tuning 전 ensemble의 test PR-AUC는 0.641(보고서의 값 0.640), threshold는 0.319(보고서의 값 0.326)였다. LightGBM을 여러 thread로 학습하면 thread 수에 따라 결과가 조금 달라지기 때문으로 보인다.
+- **환경별 실행 범위**: 4.2절, 6.1~6.3절, 6.7절의 수치는 표 1의 라이브러리 버전에서 실행한 결과다. 6.4~6.5절의 ensemble, 6.6절과 6.8절의 unsupervised, semi-supervised, 재학습 실험, 표 7의 BIRCH는 팀이 앞서 구해 둔 결과 파일을 썼다. 이 가운데 cluster를 쓰는 방법은 scikit-learn 1.7.2와 1.9.1에서 실행했으며, 버전에 따라 PR-AUC가 달라질 수 있다.
+- **다시 실행했을 때의 차이**: 표 1의 버전을 설치한 다른 컴퓨터(Linux)에서 notebook을 다시 실행하자 6.2~6.3절의 수치는 같았고, 6.4~6.5절의 ensemble은 소수 셋째 자리에서 달랐다. test PR-AUC는 tuning 전 0.641(보고서의 값 0.640), tuning 후 0.647(0.640)이고, threshold는 0.319(0.326)와 0.305(0.316)였다. tuning으로 오른 CV PR-AUC는 0.009(0.014)였다. 같은 컴퓨터에서는 두 번 실행해 같은 값을 얻었다. 컴퓨터에 따라 값이 달라지는 원인은 확인하지 못했다.
 - **GNN 실험**: 6.7절의 GNN 실험만 `requirements-gnn.txt`의 torch와 torch_geometric이 필요하고, GPU에서 실행했다. 나머지 실험은 CPU만 쓴다.
 - **그림의 글꼴**: 일부 script는 그림에 Windows의 Malgun Gothic 글꼴을 쓴다. 글꼴이 없으면 그림의 한글만 깨지고 수치는 달라지지 않는다.
 - **실행 순서**와 파일별 역할은 8장에 정리했다.
@@ -460,7 +460,7 @@ ensemble의 두 모델을 CV PR-AUC로 tuning했다(그림 13). LightGBM은 탐�
 - **불균형 처리.** 다섯 가지를 비교했다. class weight `balanced` 0.779, undersampling 1:3 0.773, 음성 대 양성 비율의 제곱근을 가중치로 준 설정 0.772, undersampling 1:1 0.772, 가중치 없음 0.766이다. class weight가 가장 높지만 차이는 0.013 이내다.
 - **threshold를 정하는 방식.** 확률 threshold(CV F1 0.676), time step마다 상위 $k$%를 불법으로 판정하는 방식(0.628), 과거 불법 비율만큼 판정하는 방식(0.546)을 비교해 확률 threshold를 유지했다.
 
-CV에서 오른 점수가 test로 이어지지 않았다. 분포가 바뀌기 전인 35~42 구간에서도 PR-AUC는 0.781에서 0.778로 오르지 않았으므로, 분포 변화만으로는 설명되지 않는다. 설정 49개 가운데 CV 점수가 가장 높은 것을 고르면 그 점수에는 우연히 높게 나온 몫이 섞인다. 오른 폭 0.014도 미리 정한 기준 0.01을 조금 넘는 정도였다. tuning 후 설정은 tuning 전 설정의 regularization을 일부 되돌린 것(`reg_lambda` 5.0에서 0, leaf당 최소 40건에서 20건)이기도 하다.
+CV에서 오른 점수가 test로 이어지지 않았다. 분포가 바뀌기 전인 35~42 구간에서도 PR-AUC는 0.781에서 0.778로 오르지 않았으므로, 분포 변화만으로는 설명되지 않는다. 설정 49개 가운데 CV 점수가 가장 높은 것을 고르면 그 점수에는 우연히 높게 나온 몫이 섞인다. 오른 폭 0.014도 미리 정한 기준 0.01을 조금 넘는 정도였다. 다른 컴퓨터에서 같은 notebook을 다시 실행했을 때는 오른 폭이 0.009로 기준에 못 미쳤고, test PR-AUC는 0.641에서 0.647이 됐다(1장). tuning의 효과는 실행 환경에 따른 차이와 같은 크기다. tuning 후 설정은 tuning 전 설정의 regularization을 일부 되돌린 것(`reg_lambda` 5.0에서 0, leaf당 최소 40건에서 20건)이기도 하다.
 
 ## label이 없는 거래의 활용
 
@@ -533,7 +533,7 @@ $$
 
 1. **학습 데이터가 실제 조건과 다르면 성능을 보장할 수 없다.** 거래 시점에 알 수 없는 feature를 빼자 LightGBM의 PR-AUC는 0.808에서 0.585로 내려갔다. 43번째 time step 이후에는 불법 거래의 유형이 바뀌어, 시험한 모든 모델이 실패했다.
 2. **모델은 test가 아니라 validation으로 골라야 한다.** test F1이 가장 높았던 깊이 2의 decision tree는 time series cross-validation에서 한계가 드러났다. 그 test F1은 test 기간의 구성이 규칙에 유리했던 결과였다.
-3. **tuning보다 재학습이 중요했다.** regularization, feature 가공, ensemble로 test PR-AUC를 0.585에서 0.640으로 올렸지만, 그 뒤 hyperparameter tuning은 CV 점수만 높였고 test 점수는 그대로였다. 분포가 바뀐 구간의 성능을 다른 구간의 손해 없이 회복한 방법은 최근 label로 다시 학습하는 것뿐이었다(feature 57개 LightGBM의 time step별 PR-AUC 평균 0.175에서 0.439).
+3. **tuning보다 재학습이 중요했다.** regularization, feature 가공, ensemble로 test PR-AUC를 0.585에서 0.640으로 올렸지만, 그 뒤 hyperparameter tuning은 CV 점수만 높였고 test 점수는 거의 달라지지 않았다. 분포가 바뀐 구간의 성능을 다른 구간의 손해 없이 회복한 방법은 최근 label로 다시 학습하는 것뿐이었다(feature 57개 LightGBM의 time step별 PR-AUC 평균 0.175에서 0.439).
 
 ## 한계
 
