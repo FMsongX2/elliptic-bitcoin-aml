@@ -11,6 +11,9 @@ X3과 같은 인코더 구조(2층, 은닉 128)와 학습 절차(1~34 서브그�
 mlp 임베딩은 대조군이다. "raw + sage 임베딩"이 "raw + mlp 임베딩"보다 높아야 그 차이를
 그래프의 기여로 볼 수 있다.
 
+연결은 과거 방향(이전 거래 → 이 거래)만 쓴다. 양방향으로 두면 이후 거래의 feature가 섞여
+거래 시점에 알 수 없는 정보를 쓰게 된다.
+
 인코더와 LightGBM은 같은 1~34 라벨로 학습한다. 학습 노드의 임베딩은 그 라벨에 맞춰진 값이라
 테스트 노드의 임베딩과 분포가 다를 수 있다(스태킹 누수). 문헌의 관행을 따른 것이고 교차 적합은 하지 않았다.
 
@@ -55,7 +58,7 @@ def main():
     df = load_dataset(labeled_only=False)
     step = torch.from_numpy(df["time_step"].values).to(DEVICE)
     y = torch.from_numpy(df["y"].values.astype(np.float32)).to(DEVICE)
-    edge_index = build_edge_index(df, load_edges())
+    edge_index = build_edge_index(df, load_edges(), direction="past")
 
     labeled = df["y"].notna().values
     fit_rows = labeled & df["time_step"].isin(FIT_STEPS).values
