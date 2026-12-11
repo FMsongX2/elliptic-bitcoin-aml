@@ -107,6 +107,97 @@
 
 **그림 1. train set과 test set의 distribution이 가장 다른 feature 12개.** 막대가 길수록 두 period의 distribution이 다르다. 파란 막대 agg_6, agg_7, agg_9는 선행 거래의 block height로, 시간이 흐르면 계속 커지는 "time-proxy feature"다. "54개 feature"는 이 셋을 뺀 것이다.
 
+**Feature 유형별로 보면**
+
+feature 57개를 통계로 6가지 type으로 나눴다. 기준은 위에서부터 차례로 적용한다. `agg_6/7/9`는 time-proxy이고, 서로 다른 값이 10개 이하면 small discrete다. mode share(가장 흔한 값의 비율)가 0.5를 넘으면 mode-heavy이고, 나머지는 continuous다. mode-heavy와 continuous는 kurtosis가 100을 넘으면 long tail, 아니면 short tail로 나눈다.
+
+<!-- table:feature_types -->
+
+| type | 개수 | feature |
+|---|---|---|
+| Time-proxy | 3 | `agg_6`, `agg_7`, `agg_9` |
+| Small discrete | 3 | `local_2`, `agg_18`, `agg_19` |
+| Mode-heavy, long tail | 18 | `local_3`, `local_4`, `local_5`, `local_6`, `local_9`, `local_13` 외 12개 |
+| Mode-heavy, short tail | 17 | `local_11`, `local_12`, `local_19`, `local_20`, `agg_4`, `agg_5` 외 11개 |
+| Continuous, long tail | 15 | `local_0`, `local_1`, `local_7`, `local_8`, `local_10`, `local_15` 외 9개 |
+| Continuous, short tail | 1 | `agg_21` |
+
+<!-- /table -->
+
+- 금액이 meaning인 feature 15개(Transaction Volume, Fees, input과 output 값의 minimum·maximum·mean 등)는 모두 continuous, long tail이다. 한 값에 몰리지 않고, 극단적으로 큰 값이 드물게 있다.
+- Pearson과 Spearman correlation feature 14개는 모두 mode-heavy, short tail이다. mode share는 0.50-0.87이다. 한 값에 몰린 이유는 여기서 확인하지 않았다.
+- mode-heavy, long tail 18개 중 meaning이 있는 16개는 모두 개수(예: `local_3`, Number of inputs) 또는 standard deviation 계열이다.
+- time-proxy 3개(block height)는 skewness가 -0.4-0.2로 대칭에 가깝고 mode share가 0.02다. 다른 feature와 모양이 다르다.
+- 출처가 meaning을 주지 않은 9개(`local_2`, `local_6`, `local_14`, `agg_18`-`agg_23`)는 type이 한 곳에 모이지 않는다.
+
+**Feature별 값 (57개 전부, train 1-30)**
+
+meaning은 Šafář et al. (2026)이 복원한 것이다. `local_*`는 transaction feature 21개, `agg_*`는 predecessor aggregate 36개다. skewness와 kurtosis는 normal distribution이면 0이다. "outlier 비율"은 5 standard deviation을 넘는 거래의 비율이다. 출처가 meaning을 주지 않은 feature가 9개 있다.
+
+<!-- table:feature_stats -->
+
+| feature | meaning | skewness | kurtosis | mode share | unique 값 | outlier 비율 | type |
+|---|---|---|---|---|---|---|---|
+| `local_0` | Transaction Volume | 19.8 | 575 | 0.00 | 117,913 | 0.005 | Continuous, long tail |
+| `local_1` | Fees | 33.5 | 1620 | 0.26 | 12,823 | 0.003 | Continuous, long tail |
+| `local_2` | (source gives no meaning) | 0.6 | -1 | 0.56 | 8 | 0.000 | Small discrete |
+| `local_3` | Number of inputs | 26.3 | 870 | 0.73 | 253 | 0.003 | Mode-heavy, long tail |
+| `local_4` | Number of outputs | 120.1 | 22700 | 0.79 | 208 | 0.001 | Mode-heavy, long tail |
+| `local_5` | Number of unique input addresses | 28.5 | 1025 | 0.77 | 237 | 0.003 | Mode-heavy, long tail |
+| `local_6` | (source gives no meaning) | 55.4 | 4646 | 0.94 | 92 | 0.003 | Mode-heavy, long tail |
+| `local_7` | Minimum of input values | 20.4 | 602 | 0.00 | 108,173 | 0.005 | Continuous, long tail |
+| `local_8` | Maximum of input values | 20.1 | 588 | 0.00 | 109,428 | 0.005 | Continuous, long tail |
+| `local_9` | Standard deviation of input values | 47.6 | 3252 | 0.74 | 32,025 | 0.003 | Mode-heavy, long tail |
+| `local_10` | Mean of input values | 20.4 | 601 | 0.00 | 115,902 | 0.005 | Continuous, long tail |
+| `local_11` | Pearson correlation between input values and indices | -0.1 | 2 | 0.74 | 15,296 | 0.000 | Mode-heavy, short tail |
+| `local_12` | Spearman correlation between input values and indices | -0.0 | 2 | 0.74 | 4,154 | 0.000 | Mode-heavy, short tail |
+| `local_13` | Number of unique output addresses | 125.6 | 24224 | 0.79 | 202 | 0.001 | Mode-heavy, long tail |
+| `local_14` | (source gives no meaning) | 86.6 | 7585 | 1.00 | 24 | 0.000 | Mode-heavy, long tail |
+| `local_15` | Minimum of output values | 53.8 | 4792 | 0.02 | 78,998 | 0.002 | Continuous, long tail |
+| `local_16` | Maximum of output values | 20.0 | 583 | 0.00 | 105,766 | 0.005 | Continuous, long tail |
+| `local_17` | Standard deviation of output values | 20.6 | 609 | 0.10 | 108,899 | 0.005 | Continuous, long tail |
+| `local_18` | Mean of output values | 20.8 | 620 | 0.00 | 118,141 | 0.004 | Continuous, long tail |
+| `local_19` | Pearson correlation between output values and indices | -0.4 | -2 | 0.50 | 13,415 | 0.000 | Mode-heavy, short tail |
+| `local_20` | Spearman correlation between output values and indices | -0.4 | -2 | 0.51 | 5,087 | 0.000 | Mode-heavy, short tail |
+| `agg_0` | Minimum value of input txs | 18.2 | 492 | 0.00 | 107,989 | 0.005 | Continuous, long tail |
+| `agg_1` | Maximum value of input txs | 13.8 | 300 | 0.00 | 103,459 | 0.003 | Continuous, long tail |
+| `agg_2` | Standard deviation of value of input txs | 19.1 | 650 | 0.74 | 32,115 | 0.007 | Mode-heavy, long tail |
+| `agg_3` | Mean value of input txs | 16.8 | 434 | 0.00 | 113,478 | 0.005 | Continuous, long tail |
+| `agg_4` | Pearson correlation between value of input txs and indices | -0.0 | 2 | 0.74 | 15,137 | 0.000 | Mode-heavy, short tail |
+| `agg_5` | Spearman correlation between value of input txs and indices | -0.0 | 2 | 0.74 | 4,181 | 0.000 | Mode-heavy, short tail |
+| `agg_6` | Minimum height of input txs | -0.4 | 4 | 0.02 | 11,911 | 0.002 | Time-proxy |
+| `agg_7` | Maximum height of input txs | 0.2 | -0 | 0.02 | 7,355 | 0.000 | Time-proxy |
+| `agg_8` | Standard deviation of height of input txs | 18.8 | 455 | 0.79 | 11,680 | 0.005 | Mode-heavy, long tail |
+| `agg_9` | Mean height of input txs | 0.1 | 0 | 0.02 | 19,191 | 0.000 | Time-proxy |
+| `agg_10` | Pearson correlation between height of input txs and indices | 0.3 | 3 | 0.79 | 10,308 | 0.000 | Mode-heavy, short tail |
+| `agg_11` | Spearman correlation between height of input txs and indices | 0.4 | 3 | 0.80 | 4,445 | 0.000 | Mode-heavy, short tail |
+| `agg_12` | Minimum fee of input txs | 22.9 | 629 | 0.26 | 11,761 | 0.003 | Continuous, long tail |
+| `agg_13` | Maximum fee of input txs | 11.5 | 165 | 0.22 | 14,983 | 0.008 | Continuous, long tail |
+| `agg_14` | Standard deviation of fee of input txs | 13.6 | 224 | 0.81 | 16,896 | 0.007 | Mode-heavy, long tail |
+| `agg_15` | Mean fee of input txs | 16.8 | 364 | 0.21 | 24,840 | 0.005 | Continuous, long tail |
+| `agg_16` | Pearson correlation between fee of input txs and indices | 0.0 | 5 | 0.82 | 10,709 | 0.000 | Mode-heavy, short tail |
+| `agg_17` | Spearman correlation between fee of input txs and indices | 0.0 | 5 | 0.82 | 5,191 | 0.000 | Mode-heavy, short tail |
+| `agg_18` | (source gives no meaning) | 0.7 | -1 | 0.58 | 8 | 0.000 | Small discrete |
+| `agg_19` | (source gives no meaning) | 0.4 | -1 | 0.50 | 8 | 0.000 | Small discrete |
+| `agg_20` | (source gives no meaning) | 3.1 | 9 | 0.86 | 2,896 | 0.003 | Mode-heavy, short tail |
+| `agg_21` | (source gives no meaning) | 0.5 | -1 | 0.49 | 1,909 | 0.000 | Continuous, short tail |
+| `agg_22` | (source gives no meaning) | -0.0 | 9 | 0.87 | 5,001 | 0.000 | Mode-heavy, short tail |
+| `agg_23` | (source gives no meaning) | -0.0 | 9 | 0.87 | 4,350 | 0.000 | Mode-heavy, short tail |
+| `agg_24` | Minimum number of inputs of input txs | 44.5 | 2633 | 0.85 | 151 | 0.002 | Mode-heavy, long tail |
+| `agg_25` | Maximum number of inputs of input txs | 25.0 | 823 | 0.70 | 257 | 0.003 | Mode-heavy, long tail |
+| `agg_26` | Standard deviation of number of inputs of input txs | 41.3 | 2482 | 0.82 | 4,770 | 0.002 | Mode-heavy, long tail |
+| `agg_27` | Mean number of inputs of input txs | 36.8 | 1861 | 0.70 | 2,652 | 0.002 | Mode-heavy, long tail |
+| `agg_28` | Pearson correlation between number of inputs of input txs and indices | 0.2 | 6 | 0.83 | 6,245 | 0.000 | Mode-heavy, short tail |
+| `agg_29` | Spearman correlation between number of inputs of input txs and indices | 0.2 | 6 | 0.83 | 4,700 | 0.000 | Mode-heavy, short tail |
+| `agg_30` | Minimum number of outputs of input txs | 19.6 | 464 | 0.79 | 374 | 0.005 | Mode-heavy, long tail |
+| `agg_31` | Maximum number of outputs of input txs | 10.6 | 138 | 0.72 | 833 | 0.012 | Mode-heavy, long tail |
+| `agg_32` | Standard deviation of number of outputs of input txs | 15.1 | 283 | 0.86 | 6,285 | 0.006 | Mode-heavy, long tail |
+| `agg_33` | Mean number of outputs of input txs | 14.1 | 253 | 0.71 | 4,736 | 0.006 | Mode-heavy, long tail |
+| `agg_34` | Pearson correlation between number of outputs of input txs and indices | 0.0 | 9 | 0.87 | 6,447 | 0.000 | Mode-heavy, short tail |
+| `agg_35` | Spearman correlation between number of outputs of input txs and indices | 0.0 | 9 | 0.87 | 4,412 | 0.000 | Mode-heavy, short tail |
+
+<!-- /table -->
+
 ### 2.2 Distance-based 방법의 preprocessing
 
 kNN과 Label Spreading은 distance를 쓰므로 preprocessing에 민감하다. train 1-30으로 맞추고 validation 31-34의 PR-AUC를 쟀다(seed 3개, 굵은 글씨는 열마다 최고).

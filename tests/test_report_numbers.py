@@ -103,3 +103,19 @@ def test_conclusion_6_recovery_and_no_label_fixes(text):
     assert s.idxmax() == "global"
     h = T.rd("e9_hedge").set_index(["train", "eval"]).loc[("1-34", "35-49")]
     assert max(h.hedge_past, h.hedge_prob) < s["global"]
+
+
+def test_feature_tables_cover_all_57_features_and_match_the_text():
+    s = T.rd("prep_B_feature_stats")
+    assert len(s) == 57 and set(s.feature) == set(T.MEANING)
+    assert sum(v == "" for v in T.MEANING.values()) == 9
+    types = [T.feature_type(r) for r in s.itertuples()]
+    assert {t: types.count(t) for t in T.TYPES} == {
+        "Time-proxy": 3, "Small discrete": 3, "Mode-heavy, long tail": 18, "Mode-heavy, short tail": 17,
+        "Continuous, long tail": 15, "Continuous, short tail": 1}
+    table = T.feature_stats()
+    assert all(f"`{f}`" in table for f in s.feature)
+    corr = [f for f, m in T.MEANING.items() if "correlation" in m]
+    assert len(corr) == 14 and all(T.feature_type(r) == "Mode-heavy, short tail" for r in s[s.feature.isin(corr)].itertuples())
+    money = [r for r in s.itertuples() if T.feature_type(r) == "Continuous, long tail"]
+    assert len(money) == 15 and all(any(w in T.MEANING[r.feature] for w in ("value", "Volume", "Fees", "fee")) for r in money)

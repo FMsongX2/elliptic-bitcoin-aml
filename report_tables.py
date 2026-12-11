@@ -141,6 +141,105 @@ def diagnostics():
     ])
 
 
+# Feature meanings: Safar et al. (2026), https://github.com/nesfit/DeanonymizedEllipticBitcoinDataset
+# (empty = the source gives no meaning). Only the 57 setting-B features.
+MEANING = {
+    "local_0": "Transaction Volume",
+    "local_1": "Fees",
+    "local_2": "",
+    "local_3": "Number of inputs",
+    "local_4": "Number of outputs",
+    "local_5": "Number of unique input addresses",
+    "local_6": "",
+    "local_7": "Minimum of input values",
+    "local_8": "Maximum of input values",
+    "local_9": "Standard deviation of input values",
+    "local_10": "Mean of input values",
+    "local_11": "Pearson correlation between input values and indices",
+    "local_12": "Spearman correlation between input values and indices",
+    "local_13": "Number of unique output addresses",
+    "local_14": "",
+    "local_15": "Minimum of output values",
+    "local_16": "Maximum of output values",
+    "local_17": "Standard deviation of output values",
+    "local_18": "Mean of output values",
+    "local_19": "Pearson correlation between output values and indices",
+    "local_20": "Spearman correlation between output values and indices",
+    "agg_0": "Minimum value of input txs",
+    "agg_1": "Maximum value of input txs",
+    "agg_2": "Standard deviation of value of input txs",
+    "agg_3": "Mean value of input txs",
+    "agg_4": "Pearson correlation between value of input txs and indices",
+    "agg_5": "Spearman correlation between value of input txs and indices",
+    "agg_6": "Minimum height of input txs",
+    "agg_7": "Maximum height of input txs",
+    "agg_8": "Standard deviation of height of input txs",
+    "agg_9": "Mean height of input txs",
+    "agg_10": "Pearson correlation between height of input txs and indices",
+    "agg_11": "Spearman correlation between height of input txs and indices",
+    "agg_12": "Minimum fee of input txs",
+    "agg_13": "Maximum fee of input txs",
+    "agg_14": "Standard deviation of fee of input txs",
+    "agg_15": "Mean fee of input txs",
+    "agg_16": "Pearson correlation between fee of input txs and indices",
+    "agg_17": "Spearman correlation between fee of input txs and indices",
+    "agg_18": "",
+    "agg_19": "",
+    "agg_20": "",
+    "agg_21": "",
+    "agg_22": "",
+    "agg_23": "",
+    "agg_24": "Minimum number of inputs of input txs",
+    "agg_25": "Maximum number of inputs of input txs",
+    "agg_26": "Standard deviation of number of inputs of input txs",
+    "agg_27": "Mean number of inputs of input txs",
+    "agg_28": "Pearson correlation between number of inputs of input txs and indices",
+    "agg_29": "Spearman correlation between number of inputs of input txs and indices",
+    "agg_30": "Minimum number of outputs of input txs",
+    "agg_31": "Maximum number of outputs of input txs",
+    "agg_32": "Standard deviation of number of outputs of input txs",
+    "agg_33": "Mean number of outputs of input txs",
+    "agg_34": "Pearson correlation between number of outputs of input txs and indices",
+    "agg_35": "Spearman correlation between number of outputs of input txs and indices",
+}
+TIME_PROXY = ("agg_6", "agg_7", "agg_9")
+LONG_TAIL_KURTOSIS = 100
+SMALL_DISCRETE = 10
+TYPES = ["Time-proxy", "Small discrete", "Mode-heavy, long tail", "Mode-heavy, short tail",
+         "Continuous, long tail", "Continuous, short tail"]
+
+
+def feature_type(r):
+    if r.feature in TIME_PROXY:
+        return TYPES[0]
+    if r.n_unique <= SMALL_DISCRETE:
+        return TYPES[1]
+    long_tail = r.excess_kurtosis > LONG_TAIL_KURTOSIS
+    if r.most_frequent_value_share > 0.5:
+        return TYPES[2] if long_tail else TYPES[3]
+    return TYPES[4] if long_tail else TYPES[5]
+
+
+def feature_stats():
+    s = rd("prep_B_feature_stats")
+    rows = [[f"`{r.feature}`", MEANING[r.feature] or "(source gives no meaning)", f"{r.skewness:.1f}",
+             f"{r.excess_kurtosis:.0f}", f"{r.most_frequent_value_share:.2f}", f"{r.n_unique:,}",
+             f"{r.fraction_abs_z_gt_5:.3f}", feature_type(r)] for r in s.itertuples()]
+    return md(["feature", "meaning", "skewness", "kurtosis", "mode share", "unique 값", "outlier 비율", "type"], rows)
+
+
+def feature_types():
+    s = rd("prep_B_feature_stats")
+    s["type"] = [feature_type(r) for r in s.itertuples()]
+    rows = []
+    for t in TYPES:
+        g = s[s.type == t]
+        names = list(g.feature)
+        shown = ", ".join(f"`{n}`" for n in names[:6]) + (f" 외 {len(names) - 6}개" if len(names) > 6 else "")
+        rows.append([t, len(g), shown])
+    return md(["type", "개수", "feature"], rows)
+
+
 def prep_compare():
     q = rd("prep_research_B_summary").set_index("pipeline")
     label = {"std_57": "Standardization (57개)", "quantile_57": "Quantile transform (57개)", "quantile_54": "Quantile transform (54개)",
@@ -369,7 +468,8 @@ def distance():
 
 
 TABLES = {f.__name__: f for f in (
-    headline, st_vs_lgbm, few_vs_all, ensemble_scores, ensemble_vs_st, topk, calibration, diagnostics, prep_compare,
+    headline, st_vs_lgbm, few_vs_all, ensemble_scores, ensemble_vs_st, topk, calibration, diagnostics, feature_stats,
+    feature_types, prep_compare,
     embedding, unsupervised, e7_prauc, e7_f1, threshold, lgbm_variants, st_variants, test_time_st, selection, shift,
     recovery, rolling, shift_ssl, no_label_fixes, learning_curve, pseudo, label_shift, error_corr, roc_auc, distance)}
 
