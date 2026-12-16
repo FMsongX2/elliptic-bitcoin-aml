@@ -40,7 +40,7 @@ Elliptic 데이터셋에서 불법 거래를 탐지하는 기계학습 팀 프�
 
 자세한 분석은 [docs/01_문제재정의_문헌_데이터.md](docs/01_문제재정의_문헌_데이터.md)에 있다. 설정 B의 unsupervised·semi-supervised와 43번째 time step 이후 분석은 [docs/02_설정B_unsupervised_semi_supervised.md](docs/02_설정B_unsupervised_semi_supervised.md)에 있다.
 
-최종 보고서는 [report/final_report.pdf](report/final_report.pdf)다. 원고는 `report/final_report.md`이고 `bash report/build.sh`로 PDF와 Word 문서를 만든다(pandoc, tectonic 필요).
+최종 보고서는 [report/final_report.pdf](report/final_report.pdf)다. 원고는 `report/final_report.md`이고 `bash report/build.sh`로 Word 문서(`final_report.docx`)를 만든다(pandoc 필요). 제출용 PDF는 이 Word 문서를 Word에서 열어 PDF로 저장한 것이다.
 
 ## 구성
 

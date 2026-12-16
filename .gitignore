@@ -24,3 +24,4 @@ results/e7d_preds/
 __pycache__/
 .DS_Store
 *.log
+report/final_report_latex.pdf

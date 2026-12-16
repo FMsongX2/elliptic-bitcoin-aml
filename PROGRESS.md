@@ -2,6 +2,16 @@
 
 최신 항목이 위에 온다. 수치의 출처는 `results/`의 CSV다.
 
+## 2026-12-16
+
+### 제출 전 확인
+
+- Word로 저장한 `report/final_report.pdf`(12-12, 36쪽)를 전 쪽 확인했다. 원고의 문장과 표는 모두 들어 있고 깨진 글자는 없다. 수식 20개의 번호가 모두 빠져 있었다. pandoc의 docx 출력이 `\tag{n}`을 버리기 때문이다. 본문은 "식 (3)"처럼 번호로 가리킨다.
+- `report/docx.lua`를 추가해 Word 문서에서도 수식 오른쪽에 번호가 나오게 했다. `report/reference.docx`(`make_reference_docx.py`로 생성)로 용지를 A4로, 바닥글에 쪽 번호를, code 글자 크기를 9pt로 맞췄다. "Abstract"는 "초록"으로 나온다.
+- `report/build.sh`는 Word 문서만 만들고 `final_report.pdf`를 덮어쓰지 않는다. LaTeX 조판은 `--latex`를 주면 `final_report_latex.pdf`로 따로 나온다.
+- 8.4절 실행 순서의 긴 주석 두 줄을 줄였다. Word에서 code가 줄바꿈되던 곳이다.
+- **남은 일**: 새 `final_report.docx`를 Word에서 열어 `final_report.pdf`로 다시 저장해야 한다. 지금 저장소의 PDF는 12-12의 것이라 수식 번호가 없다.
+
 ## 2026-12-02
 
 ### 최종 보고서

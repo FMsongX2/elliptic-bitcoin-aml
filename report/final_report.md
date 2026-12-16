@@ -627,11 +627,11 @@ python e2_baseline.py              # 6.1절: logistic regression, random forest,
 python e3_graph_features.py        # 6.7절: graph feature
 python e1_rules.py                 # 규칙과 decision tree (e2, e3 결과를 읽는다)
 python x1_feature_scope.py         # 4.2절: feature 묶음별 성능
+# 6.2~6.5절: fe_experiment.py와 forward_cv.py를 실행하고 ensemble을 만든다
 jupyter nbconvert --to notebook --execute run_setting_b_all.ipynb
-                                   # 6.2~6.5절: fe_experiment.py, forward_cv.py 실행 후 ensemble
 python e6b_improved.py --setting B # 6.6절: unsupervised
 python e7_semi_supervised.py       # 6.6절: semi-supervised
-python e7c_search.py --stage 1     # 6.6절: e7c_confirm.py까지가 seed 6개 비교에 쓰는 예측을 만든다
+python e7c_search.py --stage 1     # 6.6절: e7c_confirm.py까지 seed 6개 비교용 예측
 python e7c_search.py --stage 2 \
     --base-config '{"kind":"sup","base":"small","half_life":20,"unsup":true}'
 python e7c_search.py --stage 2 \
