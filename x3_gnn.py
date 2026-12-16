@@ -2,7 +2,8 @@
 
 같은 피처, 같은 깊이·폭, 같은 학습 절차에서 연결 정보만 바꾼다.
   mlp      : 연결 정보 없음
-  sage     : 실제 거래 그래프 (방향을 무시한 양방향 엣지)
+  sage     : 실제 거래 그래프 (방향을 무시한 양방향 엣지. 이후 거래의 정보도 모으므로
+             거래 시점 조건을 지키지 않는다. 과거 방향만 쓴 결과는 x6_gat_embedding.py에 있다)
   shuffled : time step 안에서 엣지의 도착 노드만 섞은 그래프. 엣지 수와 각 노드의 차수는 유지된다
 
 피처셋은 X1의 구분을 따른다. 이웃 정보가 피처에 들어 있지 않은 `tx`에서 GNN이 올리는 폭이
@@ -76,8 +77,12 @@ class Net(nn.Module):
         return self.head(self.embed(x, edge_index)).squeeze(-1)
 
 
-def build_edge_index(df, edges, shuffle_seed=None):
-    """양방향 edge_index. shuffle_seed가 있으면 time step 안에서 도착 노드를 섞는다."""
+def build_edge_index(df, edges, shuffle_seed=None, direction="both"):
+    """edge_index를 만든다. shuffle_seed가 있으면 time step 안에서 도착 노드를 섞는다.
+
+    direction="both": 양방향. direction="past": 이전 거래 → 이 거래 방향만 남겨, 각 거래가
+    자기보다 먼저 일어난 거래의 정보만 모으게 한다.
+    """
     index = pd.Series(np.arange(len(df)), index=df["txId"].values)
     src, dst = index.loc[edges["txId1"]].values, index.loc[edges["txId2"]].values
     if shuffle_seed is not None:
@@ -87,6 +92,8 @@ def build_edge_index(df, edges, shuffle_seed=None):
         for t in np.unique(step):
             pos = np.flatnonzero(step == t)
             dst[pos] = rng.permutation(dst[pos])
+    if direction == "past":
+        return torch.from_numpy(np.stack([src, dst])).long().to(DEVICE)
     both = np.stack([np.concatenate([src, dst]), np.concatenate([dst, src])])
     return torch.from_numpy(both).long().to(DEVICE)
 
