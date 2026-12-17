@@ -240,9 +240,22 @@ def main(argv=None):
     runs_csv = RESULTS_DIR / "e7c_runs.csv"
     preds_path = RESULTS_DIR / "e7c_preds.joblib"
     done = set()
-    if runs_csv.exists() and not args.fast:
-        done = {(r.config, r.split, float(r.frac), int(r.seed)) for r in pd.read_csv(runs_csv).itertuples()}
     preds = joblib.load(preds_path) if preds_path.exists() and not args.fast else {}
+    if runs_csv.exists() and not args.fast:
+        # A run counts as done only if its predictions were stored too. results/*.joblib is not in
+        # git, so a fresh checkout has e7c_runs.csv but no e7c_preds.joblib; rows without stored
+        # predictions are dropped and recomputed, otherwise eval_reliability.py has nothing to read.
+        prev = pd.read_csv(runs_csv)
+        keys = [(r.config, r.split, float(r.frac), int(r.seed)) for r in prev.itertuples()]
+        keep = np.array([k in preds for k in keys], dtype=bool)
+        if not keep.all():
+            print(f"{(~keep).sum()} rows of {runs_csv.name} have no stored predictions; recomputing them",
+                  flush=True)
+            if keep.any():
+                prev[keep].to_csv(runs_csv, index=False)
+            else:
+                runs_csv.unlink()
+        done = {k for k, ok in zip(keys, keep) if ok}
 
     cfgs = stage1_configs() if args.stage == 1 else stage2_configs(json.loads(args.base_config))
     jobs = [(c, s, f, sd) for c in cfgs for s in FOLDS for f in FRACS for sd in SEL_SEEDS] + \
