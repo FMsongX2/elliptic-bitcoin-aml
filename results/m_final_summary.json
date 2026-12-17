@@ -422,5 +422,5 @@
   "flag_rate_test": 0.1187,
   "flag_rate_oof": 0.1537,
   "prevalence_oof": 0.1638,
-  "runtime_min": 79.2
+  "runtime_min": 3.7
 }

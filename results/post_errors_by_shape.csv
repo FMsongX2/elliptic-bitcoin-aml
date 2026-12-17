@@ -1,0 +1,13 @@
+﻿model,period,shape,TP,FN,FP,FN_2in_le2out
+base,35~42,1in1out,623,52,65,0
+base,35~42,1in2out,102,56,467,0
+base,35~42,other,13,68,180,67
+base,43~49,1in1out,0,0,58,0
+base,43~49,1in2out,1,18,333,0
+base,43~49,other,8,142,129,141
+tuned,35~42,1in1out,618,57,62,0
+tuned,35~42,1in2out,97,61,498,0
+tuned,35~42,other,13,68,158,67
+tuned,43~49,1in1out,0,0,58,0
+tuned,43~49,1in2out,3,16,364,0
+tuned,43~49,other,20,130,134,129
