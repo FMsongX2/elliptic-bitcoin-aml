@@ -48,7 +48,8 @@ TIME_PROXY = ["agg_6", "agg_7", "agg_9"]
 
 def lgbm(seed):
     return lgb.LGBMClassifier(n_estimators=500, learning_rate=0.05, num_leaves=31, subsample=0.8, subsample_freq=1,
-                              colsample_bytree=0.5, random_state=seed, n_jobs=-1, verbose=-1)
+                              colsample_bytree=0.5, random_state=seed,
+                              deterministic=True, force_row_wise=True, n_jobs=8, verbose=-1)
 
 
 def em_prior(p, prior_train, iters=100, tol=1e-6):

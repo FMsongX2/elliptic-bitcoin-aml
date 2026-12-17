@@ -91,7 +91,7 @@ class PriorModel:
 def make_lgbm(seed, n_estimators=500):
     return lgb.LGBMClassifier(n_estimators=n_estimators, learning_rate=0.05, num_leaves=31,
                               subsample=0.8, subsample_freq=1, colsample_bytree=0.5,
-                              random_state=seed, n_jobs=-1, verbose=-1)
+                              random_state=seed, deterministic=True, force_row_wise=True, n_jobs=8, verbose=-1)
 
 
 def fit_lgbm(X, y, seed, n_estimators=500):

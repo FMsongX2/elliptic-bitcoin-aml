@@ -1,0 +1,167 @@
+column,elliptic_feature_no,scope,description
+time_step,1,meta,Time Step
+local_0,2,tx,Transaction Volume
+local_1,3,tx,Fees
+local_2,4,tx,
+local_3,5,tx,Number of inputs
+local_4,6,tx,Number of outputs
+local_5,7,tx,Number of unique input addresses
+local_6,8,tx,
+local_7,9,tx,Minimum of input values
+local_8,10,tx,Maximum of input values
+local_9,11,tx,Standard deviation of input values
+local_10,12,tx,Mean of input values
+local_11,13,tx,Pearson correlation between input values and indices
+local_12,14,tx,Spearman correlation between input values and indices
+local_13,15,tx,Number of unique output addresses
+local_14,16,tx,
+local_15,17,tx,Minimum of output values
+local_16,18,tx,Maximum of output values
+local_17,19,tx,Standard deviation of output values
+local_18,20,tx,Mean of output values
+local_19,21,tx,Pearson correlation between output values and indices
+local_20,22,tx,Spearman correlation between output values and indices
+local_21,23,address,Minimum number of received satoshi of input addresses
+local_22,24,address,Maximum number of received satoshi of input addresses
+local_23,25,address,Standard deviation of number of received satoshi of input addresses
+local_24,26,address,Mean number of received satoshi of input addresses
+local_25,27,address,Pearson correlation between number of received satoshi of input addresses and indices
+local_26,28,address,Spearman correlation between number of received satoshi of input addresses and indices
+local_27,29,address,Minimum number of sent BTC of input addresses
+local_28,30,address,Maximum number of sent BTC of input addresses
+local_29,31,address,Standard deviation of number of sent BTC of input addresses
+local_30,32,address,Mean number of sent BTC of input addresses
+local_31,33,address,Pearson correlation between number of sent BTC of input addresses and indices
+local_32,34,address,Spearman correlation between number of sent BTC of input addresses and indices
+local_33,35,address,Minimum available BTC on input addresses
+local_34,36,address,Maximum available BTC on input addresses
+local_35,37,address,Standard deviation of available BTC on input addresses
+local_36,38,address,Mean available BTC on input addresses
+local_37,39,address,Pearson correlation between available BTC on input addresses and indices
+local_38,40,address,Spearman correlation between available BTC on input addresses and indices
+local_39,41,address,Minimum number of incoming transactions of input addresses
+local_40,42,address,Maximum number of incoming transactions of input addresses
+local_41,43,address,Standard deviation of number of incoming transactions of input addresses
+local_42,44,address,Mean number of incoming transactions of input addresses
+local_43,45,address,Pearson correlation between number of incoming transactions of input addresses and indices
+local_44,46,address,Spearman correlation between number of incoming transactions of input addresses and indices
+local_45,47,address,Minimum number of outgoing transactions of input addresses
+local_46,48,address,Maximum number of outgoing transactions of input addresses
+local_47,49,address,Standard deviation of number of outgoing transactions of input addresses
+local_48,50,address,Mean number of outgoing transactions of input addresses
+local_49,51,address,Pearson correlation between number of outgoing transactions of input addresses and indices
+local_50,52,address,Spearman correlation between number of outgoing transactions of input addresses and indices
+local_51,53,address,Minimum lifetime of input addresses
+local_52,54,address,Maximum lifetime of input addresses
+local_53,55,address,Standard deviation of lifetime of input addresses
+local_54,56,address,Mean lifetime of input addresses
+local_55,57,address,Pearson correlation between lifetime of input addresses and indices
+local_56,58,address,Spearman correlation between lifetime of input addresses and indices
+local_57,59,address,Minimum number of received satoshi of output addresses
+local_58,60,address,Maximum number of received satoshi of output addresses
+local_59,61,address,Standard deviation of number of received satoshi of output addresses
+local_60,62,address,Mean number of received satoshi of output addresses
+local_61,63,address,Pearson correlation between number of received satoshi of output addresses and indices
+local_62,64,address,Spearman correlation between number of received satoshi of output addresses and indices
+local_63,65,address,Minimum number of sent BTC of output addresses
+local_64,66,address,Maximum number of sent BTC of output addresses
+local_65,67,address,Standard deviation of number of sent BTC of output addresses
+local_66,68,address,Mean number of sent BTC of output addresses
+local_67,69,address,Pearson correlation between number of sent BTC of output addresses and indices
+local_68,70,address,Spearman correlation between number of sent BTC of output addresses and indices
+local_69,71,address,Minimum available BTC on output addresses
+local_70,72,address,Maximum available BTC on output addresses
+local_71,73,address,Standard deviation of available BTC on output addresses
+local_72,74,address,Mean available BTC on output addresses
+local_73,75,address,Pearson correlation between available BTC on output addresses and indices
+local_74,76,address,Spearman correlation between available BTC on output addresses and indices
+local_75,77,address,Minimum number of incoming transactions of output addresses
+local_76,78,address,Maximum number of incoming transactions of output addresses
+local_77,79,address,Standard deviation of number of incoming transactions of output addresses
+local_78,80,address,Mean number of incoming transactions of output addresses
+local_79,81,address,Pearson correlation between number of incoming transactions of output addresses and indices
+local_80,82,address,Spearman correlation between number of incoming transactions of output addresses and indices
+local_81,83,address,Minimum number of outgoing transactions of output addresses
+local_82,84,address,Maximum number of outgoing transactions of output addresses
+local_83,85,address,Standard deviation of number of outgoing transactions of output addresses
+local_84,86,address,Mean number of outgoing transactions of output addresses
+local_85,87,address,Pearson correlation between number of outgoing transactions of output addresses and indices
+local_86,88,address,Spearman correlation between number of outgoing transactions of output addresses and indices
+local_87,89,address,Minimum lifetime of output addresses
+local_88,90,address,Maximum lifetime of output addresses
+local_89,91,address,Standard deviation of lifetime of output addresses
+local_90,92,address,Mean lifetime of output addresses
+local_91,93,address,Pearson correlation between lifetime of output addresses and indices
+local_92,94,address,Spearman correlation between lifetime of output addresses and indices
+agg_0,95,neighbor_tx,Minimum value of input txs
+agg_1,96,neighbor_tx,Maximum value of input txs
+agg_2,97,neighbor_tx,Standard deviation of value of input txs
+agg_3,98,neighbor_tx,Mean value of input txs
+agg_4,99,neighbor_tx,Pearson correlation between value of input txs and indices
+agg_5,100,neighbor_tx,Spearman correlation between value of input txs and indices
+agg_6,101,neighbor_tx,Minimum height of input txs
+agg_7,102,neighbor_tx,Maximum height of input txs
+agg_8,103,neighbor_tx,Standard deviation of height of input txs
+agg_9,104,neighbor_tx,Mean height of input txs
+agg_10,105,neighbor_tx,Pearson correlation between height of input txs and indices
+agg_11,106,neighbor_tx,Spearman correlation between height of input txs and indices
+agg_12,107,neighbor_tx,Minimum fee of input txs
+agg_13,108,neighbor_tx,Maximum fee of input txs
+agg_14,109,neighbor_tx,Standard deviation of fee of input txs
+agg_15,110,neighbor_tx,Mean fee of input txs
+agg_16,111,neighbor_tx,Pearson correlation between fee of input txs and indices
+agg_17,112,neighbor_tx,Spearman correlation between fee of input txs and indices
+agg_18,113,neighbor_tx,
+agg_19,114,neighbor_tx,
+agg_20,115,neighbor_tx,
+agg_21,116,neighbor_tx,
+agg_22,117,neighbor_tx,
+agg_23,118,neighbor_tx,
+agg_24,119,neighbor_tx,Minimum number of inputs of input txs
+agg_25,120,neighbor_tx,Maximum number of inputs of input txs
+agg_26,121,neighbor_tx,Standard deviation of number of inputs of input txs
+agg_27,122,neighbor_tx,Mean number of inputs of input txs
+agg_28,123,neighbor_tx,Pearson correlation between number of inputs of input txs and indices
+agg_29,124,neighbor_tx,Spearman correlation between number of inputs of input txs and indices
+agg_30,125,neighbor_tx,Minimum number of outputs of input txs
+agg_31,126,neighbor_tx,Maximum number of outputs of input txs
+agg_32,127,neighbor_tx,Standard deviation of number of outputs of input txs
+agg_33,128,neighbor_tx,Mean number of outputs of input txs
+agg_34,129,neighbor_tx,Pearson correlation between number of outputs of input txs and indices
+agg_35,130,neighbor_tx,Spearman correlation between number of outputs of input txs and indices
+agg_36,131,neighbor_tx,Minimum value of output txs
+agg_37,132,neighbor_tx,Maximum value of output txs
+agg_38,133,neighbor_tx,Standard deviation of value of output txs
+agg_39,134,neighbor_tx,Mean value of output txs
+agg_40,135,neighbor_tx,Pearson correlation between value of output txs and indices
+agg_41,136,neighbor_tx,Spearman correlation between value of output txs and indices
+agg_42,137,neighbor_tx,Minimum height of output txs
+agg_43,138,neighbor_tx,Maximum height of output txs
+agg_44,139,neighbor_tx,Standard deviation of height of output txs
+agg_45,140,neighbor_tx,Mean height of output txs
+agg_46,141,neighbor_tx,Pearson correlation between height of output txs and indices
+agg_47,142,neighbor_tx,Spearman correlation between height of output txs and indices
+agg_48,143,neighbor_tx,Minimum fee of output txs
+agg_49,144,neighbor_tx,Maximum fee of output txs
+agg_50,145,neighbor_tx,Standard deviation of fee of output txs
+agg_51,146,neighbor_tx,Mean fee of output txs
+agg_52,147,neighbor_tx,Pearson correlation between fee of output txs and indices
+agg_53,148,neighbor_tx,Spearman correlation between fee of output txs and indices
+agg_54,149,neighbor_tx,
+agg_55,150,neighbor_tx,
+agg_56,151,neighbor_tx,
+agg_57,152,neighbor_tx,
+agg_58,153,neighbor_tx,
+agg_59,154,neighbor_tx,
+agg_60,155,neighbor_tx,Minimum number of inputs of output txs
+agg_61,156,neighbor_tx,Maximum number of inputs of output txs
+agg_62,157,neighbor_tx,Standard deviation of number of inputs of output txs
+agg_63,158,neighbor_tx,Mean number of inputs of output txs
+agg_64,159,neighbor_tx,Pearson correlation between number of inputs of output txs and indices
+agg_65,160,neighbor_tx,Spearman correlation between number of inputs of output txs and indices
+agg_66,161,neighbor_tx,Minimum number of outputs of output txs
+agg_67,162,neighbor_tx,Maximum number of outputs of output txs
+agg_68,163,neighbor_tx,Standard deviation of number of outputs of output txs
+agg_69,164,neighbor_tx,Mean number of outputs of output txs
+agg_70,165,neighbor_tx,Pearson correlation between number of outputs of output txs and indices
+agg_71,166,neighbor_tx,Spearman correlation between number of outputs of output txs and indices

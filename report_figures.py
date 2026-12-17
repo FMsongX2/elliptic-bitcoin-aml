@@ -18,7 +18,7 @@ BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 INK, MUTED, GRID, GREY, SURFACE = "#0b0b0b", "#52514e", "#e6e5e1", "#b9b8b3", "#fcfcfb"
 
 plt.rcParams.update({
-    "font.family": "Malgun Gothic", "axes.unicode_minus": False, "font.size": 12,
+    "font.family": ["Malgun Gothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans CJK JP", "AppleGothic", "DejaVu Sans"], "axes.unicode_minus": False, "font.size": 12,
     "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "axes.edgecolor": GREY, "axes.labelcolor": MUTED,
     "text.color": INK, "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
     "axes.spines.right": False, "axes.grid": True, "axes.grid.axis": "y", "grid.color": GRID,

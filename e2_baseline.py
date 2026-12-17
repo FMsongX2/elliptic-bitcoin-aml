@@ -83,7 +83,7 @@ def plot_by_step(step_frames):
 
 
 def main():
-    plt.rcParams.update({"font.family": "Malgun Gothic", "axes.unicode_minus": False})
+    plt.rcParams.update({"font.family": ["Malgun Gothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans CJK JP", "AppleGothic", "DejaVu Sans"], "axes.unicode_minus": False})
     clear_results(EXPERIMENT)
     df = load_dataset(labeled_only=True)
     train, val, test = split(df)

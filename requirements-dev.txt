@@ -1,0 +1,4 @@
+# notebook 실행과 test에 쓴다
+nbconvert==7.17.2
+ipykernel==7.4.0
+pytest==9.2.0

@@ -24,7 +24,7 @@ TEXT, MUTED, GRID = "#0b0b0b", "#52514e", "#e6e5e0"
 DARK_MARKET_STEP = 43
 
 plt.rcParams.update({
-    "font.family": "Malgun Gothic",
+    "font.family": ["Malgun Gothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans CJK JP", "AppleGothic", "DejaVu Sans"],
     "axes.unicode_minus": False,
     "figure.dpi": 110,
     "savefig.dpi": 130,

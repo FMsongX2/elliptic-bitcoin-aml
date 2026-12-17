@@ -154,7 +154,7 @@ def plot_importance(imp, title, fname):
 
 
 def main():
-    plt.rcParams.update({"font.family": "Malgun Gothic", "axes.unicode_minus": False})
+    plt.rcParams.update({"font.family": ["Malgun Gothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans CJK JP", "AppleGothic", "DejaVu Sans"], "axes.unicode_minus": False})
     clear_results(EXPERIMENT)
 
     df_all = load_dataset(labeled_only=False)

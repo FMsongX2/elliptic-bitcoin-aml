@@ -1,15 +1,16 @@
-"""Elliptic Bitcoin 데이터셋 다운로드 스크립트.
+"""Elliptic Bitcoin 데이터셋 다운로드와 검증.
 
-1) Kaggle API 인증(~/.kaggle/kaggle.json 또는 KAGGLE_USERNAME/KAGGLE_KEY)이 있으면 Kaggle에서 받는다.
-2) 없으면 PyTorch Geometric 공개 미러(data.pyg.org)에서 같은 원본 CSV 3개를 받는다.
+기본 경로는 PyTorch Geometric 공개 미러(data.pyg.org)다. 인증이 필요 없다.
+--kaggle을 주면 Kaggle API를 먼저 쓰고, 인증이나 패키지가 없어 실패하면 미러로 넘어간다.
+파일이 이미 있으면 받지 않고 검증만 한다.
 
-실행: python download_elliptic.py
+실행: python download_elliptic.py [--kaggle]
 결과: data/elliptic/ 아래에 CSV 3개
 """
-import os
+import argparse
 import sys
-import zipfile
 import urllib.request
+import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -18,12 +19,8 @@ DATA_DIR = Path(__file__).resolve().parent / "data" / "elliptic"
 FILES = ["elliptic_txs_features.csv", "elliptic_txs_edgelist.csv", "elliptic_txs_classes.csv"]
 KAGGLE_DATASET = "ellipticco/elliptic-data-set"
 PYG_MIRROR = "https://data.pyg.org/datasets/elliptic"
-
-
-def has_kaggle_credentials():
-    if os.environ.get("KAGGLE_USERNAME") and os.environ.get("KAGGLE_KEY"):
-        return True
-    return (Path.home() / ".kaggle" / "kaggle.json").exists()
+N_NODES, N_EDGES = 203_769, 234_355
+N_ILLICIT, N_LICIT, N_UNKNOWN = 4_545, 42_019, 157_205
 
 
 def download_from_kaggle():
@@ -39,21 +36,14 @@ def download_from_kaggle():
                 found.replace(DATA_DIR / f)
 
 
-def _progress(block_num, block_size, total_size):
-    if total_size > 0:
-        pct = min(block_num * block_size / total_size * 100, 100)
-        print(f"\r  {pct:5.1f}%", end="", flush=True)
-
-
 def download_from_pyg_mirror():
     for f in FILES:
         if (DATA_DIR / f).exists():
             print(f"[skip] {f} 이미 존재")
             continue
         zip_path = DATA_DIR / f"{f}.zip"
-        print(f"[download] {f}.zip")
-        urllib.request.urlretrieve(f"{PYG_MIRROR}/{f}.zip", zip_path, _progress)
-        print()
+        print(f"[download] {PYG_MIRROR}/{f}.zip", flush=True)
+        urllib.request.urlretrieve(f"{PYG_MIRROR}/{f}.zip", zip_path)
         with zipfile.ZipFile(zip_path) as zf:
             zf.extractall(DATA_DIR)
         zip_path.unlink()
@@ -62,32 +52,34 @@ def download_from_pyg_mirror():
 def verify():
     features = pd.read_csv(DATA_DIR / FILES[0], header=None)
     edges = pd.read_csv(DATA_DIR / FILES[1])
-    classes = pd.read_csv(DATA_DIR / FILES[2])
-
-    print("\n=== 검증 ===")
-    print(f"features : {features.shape}  (예상 203769 x 167)")
-    print(f"edgelist : {edges.shape}  (예상 234355 x 2)")
-    print(f"classes  : {classes.shape}  (예상 203769 x 2)")
-    print(f"time step: {features[1].min()} ~ {features[1].max()}")
-    print("라벨 분포:")
-    print(classes["class"].value_counts().to_string())
-
-    assert features.shape == (203769, 167)
-    assert classes.shape[0] == features.shape[0]
+    labels = pd.read_csv(DATA_DIR / FILES[2])["class"].astype(str).value_counts()
+    checks = [("node x 열", features.shape, (N_NODES, 167)), ("edge", len(edges), N_EDGES),
+              ("time step", (features[1].min(), features[1].max()), (1, 49)),
+              ("불법 label", labels["1"], N_ILLICIT), ("합법 label", labels["2"], N_LICIT),
+              ("label 있음", labels["1"] + labels["2"], N_ILLICIT + N_LICIT), ("label 없음", labels["unknown"], N_UNKNOWN)]
+    for name, got, want in checks:
+        ok = tuple(got) == want if isinstance(want, tuple) else got == want
+        print(f"{name}: {got} (예상 {want}) {'OK' if ok else '불일치'}")
+        assert ok, f"{name}이 예상과 다르다. {DATA_DIR}를 지우고 다시 받는다"
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--kaggle", action="store_true", help="Kaggle API를 먼저 쓴다 (실패하면 공개 미러)")
+    args = ap.parse_args()
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     if all((DATA_DIR / f).exists() for f in FILES):
-        print("이미 모든 파일이 있습니다. 검증만 진행합니다.")
-    elif has_kaggle_credentials():
-        print("Kaggle API로 다운로드합니다.")
-        download_from_kaggle()
+        print("파일이 모두 있다. 검증만 한다.")
     else:
-        print("Kaggle 인증 정보가 없어 PyG 공개 미러에서 다운로드합니다.")
-        download_from_pyg_mirror()
+        if args.kaggle:
+            try:
+                download_from_kaggle()
+            except (Exception, SystemExit) as e:  # kaggle 패키지는 인증이 없으면 SystemExit을 낸다
+                print(f"Kaggle 다운로드 실패({type(e).__name__}). 공개 미러로 받는다.")
+        if not all((DATA_DIR / f).exists() for f in FILES):
+            download_from_pyg_mirror()
     verify()
-    print(f"\n완료: {DATA_DIR}")
+    print(f"완료: {DATA_DIR}")
 
 
 if __name__ == "__main__":

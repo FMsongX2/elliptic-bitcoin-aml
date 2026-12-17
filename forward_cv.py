@@ -129,7 +129,7 @@ def oof_threshold(dev, preds):
 
 
 def main():
-    plt.rcParams.update({"font.family": "Malgun Gothic", "axes.unicode_minus": False})
+    plt.rcParams.update({"font.family": ["Malgun Gothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans CJK JP", "AppleGothic", "DejaVu Sans"], "axes.unicode_minus": False})
     clear_results(EXPERIMENT)   # 다시 실행해도 results.csv에 같은 행이 쌓이지 않게
     df_all = load_dataset(labeled_only=False)
     fe = build_engineered_features(df_all, load_edges())

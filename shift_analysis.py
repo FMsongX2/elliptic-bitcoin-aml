@@ -53,7 +53,8 @@ def main():
             idx = np.concatenate([rng.choice(np.flatnonzero(yd == 0), n_pre, replace=False),
                                   rng.choice(np.flatnonzero(yd == 1), n_post, replace=False)])
             Xd, yd = Xd[idx], yd[idx]
-        clf = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=15, verbose=-1, random_state=0)
+        clf = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=15, verbose=-1, random_state=0,
+                                 deterministic=True, force_row_wise=True, n_jobs=8)
         out[f"domain_auc_{name}"] = float(cross_val_score(clf, Xd, yd, cv=cv, scoring="roc_auc").mean())
         out[f"n_{name}_pre_post"] = [int((yd == 0).sum()), int((yd == 1).sum())]
 

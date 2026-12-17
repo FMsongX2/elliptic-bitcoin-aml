@@ -6,9 +6,6 @@ papers/*.pdf
 papers/txt/
 papers/nesfit_feature_semantics_README.md
 
-# 외부 저장소의 설명을 옮긴 표: build_feature_semantics.py로 만든다.
-feature_semantics.csv
-
 # 팀 내부 문서
 진행상황_결과정리.md
 ML_팀프로젝트_데이터셋_논의_정리.md
@@ -19,9 +16,18 @@ models/
 results/*.joblib
 results/e7d_preds/
 
+# 거래별 예측. 원본 dataset의 txId와 label이 들어 있어 배포하지 않는다
+results/m_test_predictions.csv
+
 .venv/
 .pytest_cache/
 __pycache__/
 .DS_Store
 *.log
 report/final_report_latex.pdf
+
+# 실행 log와 재실행 전 백업 (commit 871d823의 results/, figures/와 같다)
+logs/
+results_old/
+figures_old/
+venv*/

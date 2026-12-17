@@ -137,7 +137,7 @@ def lgbm(base, seed, y_lab=None):
     params = dict(BASES[base])
     if base == "balanced" and y_lab is not None and y_lab.sum() > 0:
         params["scale_pos_weight"] = float((len(y_lab) - y_lab.sum()) / y_lab.sum())
-    return lgb.LGBMClassifier(random_state=seed, n_jobs=-1, verbose=-1, **params)
+    return lgb.LGBMClassifier(random_state=seed, deterministic=True, force_row_wise=True, n_jobs=8, verbose=-1, **params)
 
 
 def recency(t, t_max, half_life):
