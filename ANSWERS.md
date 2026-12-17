@@ -10,7 +10,7 @@
 - unsupervised detector는 설정을 고를 때 time step 1~30, 최종 채점 때 1~34의 전체 거래로 학습한다. BIRCH의 1만 건은 이 구간에서 무작위로 뽑은 것이다. One-Class SVM은 1만 건, Kernel PCA는 5천 건, HDBSCAN은 2만 건을 뽑는다.
 - notebook의 self-training(6.6절의 CV 0.758)은 fold마다 $t \le T$인 label 없는 거래만 쓴다.
 
-test 구간의 거래를 label 없이 보는 곳이 두 군데 있다. 보고서 7.2절에 적었다.
+test 구간의 거래를 label 없이 보는 곳이 두 군데 있다. 확률 보정과 상대 수준은 보고서 7.2절에 적었다.
 
 - `e9_minority_fix.py`의 사전확률 보정(EM)과 순위 변환은 채점하는 time step의 거래 묶음을 label 없이 사용한다.
 - feature 가공의 상대 수준은 같은 time step의 중앙값을 쓴다. 정수 복원(`z_to_count`, `level`)의 값 간격과 block height 눈금을 맞추는 일차식은 전체 거래로 구한다. 이 둘은 표준화를 되돌리는 계산이고 label은 쓰지 않는다.

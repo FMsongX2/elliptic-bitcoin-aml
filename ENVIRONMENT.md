@@ -37,3 +37,11 @@ export PYTHONHASHSEED=0 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 OMP_THREAD_LIMI
 - `OMP_THREAD_LIMIT=8`은 수치가 아니라 시간 때문에 넣었다. `n_jobs=-1`인 LightGBM이 논리 코어 32개를 모두 쓰면 학습 한 번이 몇 분까지 늘어난다.
 - notebook, `ensemble_model.py`, `e7_semi_supervised.py`, `e7c_search.py`, `e9_minority_fix.py`, `shift_analysis.py`의 LightGBM에는 `deterministic=True, force_row_wise=True`와 고정한 thread 수를 넣었다. 4.2절과 6.1~6.3절의 script는 보고서 값이 이미 재현되므로 모델 설정을 건드리지 않았다.
 - `KBinsDiscretizer`의 `quantile_method`는 모든 호출에 `"averaged_inverted_cdf"`로 적혀 있다.
+
+## 이 설정을 벗어났을 때의 차이
+
+`determinism_check.py`로 조건을 하나씩 바꿔 ensemble의 수치를 비교했다(`results/determinism_check.csv`).
+
+- LightGBM thread 수(1, 4, 8), column-wise histogram, `deterministic` 해제, OpenBLAS thread 수를 바꿔도 CV와 test 수치가 모두 같았다.
+- OpenBLAS kernel을 Haswell용(AVX2)으로 바꾸면 scorecard의 CV PR-AUC가 소수 일곱째 자리에서 달라졌다. Nehalem용(SSE)으로 바꾸면 ensemble의 CV PR-AUC가 0.780에서 0.778로, tuning으로 오른 폭이 0.0094에서 0.0118로 달라졌다. CPU가 다르면 `OPENBLAS_CORETYPE`에 따라 이 정도의 차이가 날 수 있다.
+- GNN은 GPU에서 학습하므로 다시 실행하면 GraphSAGE와 GAT의 test PR-AUC(seed 10개 평균)가 최대 0.006 달라졌다.
