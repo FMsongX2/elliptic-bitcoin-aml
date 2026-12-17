@@ -27,6 +27,6 @@ h = lambda p, k: int(topk.loc[(p, k), "hits"])
 TOPK_SENTENCE = (f"- **점수가 가장 높은 거래는 대부분 불법이다.** 점수 순으로 100건을 뽑으면 {h(W,100)}건, 500건을 뽑으면 {h(W,500)}건이 불법이다(그림 20). 심사자가 조사할 순서를 정하는 용도에 맞는다. "
                  f"다만 이 성능은 43번째 time step 이전에 한정된다. 43~49 구간에서 따로 뽑으면 상위 100건 중 불법은 {h('43~49',100)}건뿐이다.")
 RETRAIN_TEXT = (f"최종 ensemble도 같은 방식으로 다시 학습했다(그림 21). feature와 설정은 그대로 두고 학습 데이터만 늘렸다. time step별 PR-AUC 평균은 43~49 구간에서 {f(r49['static'])}에서 {f(r49['retrain_lag1'])}로, "
-                f"35~42 구간에서 {f(r42['static'])}에서 {f(r42['retrain_lag1'])}으로 올랐다. 방향은 같지만 43~49 구간의 회복 폭은 feature 57개 LightGBM보다 훨씬 작다. "
+                f"35~42 구간에서 {f(r42['static'])}에서 {f(r42['retrain_lag1'])}으로 올랐다. 방향은 같지만 43~49 구간의 회복 폭은 feature 57개 LightGBM보다 훨씬 작다. 한 번만 학습했을 때의 값도 이 구간에서는 feature 57개 LightGBM(0.175)보다 낮다. "
                 "최종 ensemble은 분포가 바뀌기 전의 time step 1~34에서 고른 feature와 강한 regularization을 쓴다. 앞으로 변하지 않을 것을 가정한 이 선택이, 새 유형을 적은 수의 label로 빨리 배워야 하는 상황에서는 불리했을 수 있다. 원인을 따로 검증하지는 않았다.\n\n"
                 f"위의 값은 label이 다음 time step 전에 모두 확보된다고 가정한 것이다. 실제로는 불법 여부를 확정하는 데 시간이 걸린다. label이 한 step 더 늦어 $t-2$까지만 쓸 수 있으면 최종 ensemble의 43~49 구간 평균은 {f(r49['retrain_lag2'])}이다.")

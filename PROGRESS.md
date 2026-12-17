@@ -2,6 +2,17 @@
 
 최신 항목이 위에 온다. 수치의 출처는 `results/`의 CSV다.
 
+## 2026-12-17
+
+### 기준 환경 재실행과 보고서 개편
+
+- 보고서의 수치를 [ENVIRONMENT.md](ENVIRONMENT.md)의 환경 한 곳에서 모두 다시 냈다. 보고서 값과의 비교는 [RESULTS_DELTA.md](RESULTS_DELTA.md)에 있다.
+- tuning으로 오른 CV PR-AUC가 0.0094로 기준 0.01에 못 미쳐, 최종 모델을 tuning 전 설정의 ensemble로 되돌렸다. 12-02 항목의 "저장소" 열은 이전 컴퓨터의 값이고 지금 `blend_*.csv`는 기준 환경의 값이다.
+- `run_all.sh`로 처음부터 다시 만들 수 있다. 새로 clone한 폴더에서 실행해 같은 수치가 나오는 것을 확인했다.
+- `post_analysis.py`로 precision@k, ablation, 같은 규칙의 F1, ensemble 재학습, block bootstrap을 더했다.
+- 보고서를 LaTeX으로 옮겼다(`report/latex/`, 결과물 `report/final_report_latex.pdf`). 문장별 수정 목록은 [REPORT_EDITS.md](REPORT_EDITS.md)다. `report/build.sh`의 Word 문서는 이 수정이 들어가지 않은 이전 원고다.
+- `docs/02`의 표를 새 결과로 채웠다. seed 3개 비교에서 Active learning 10%는 판정 기준을 넘지 못하게 됐다.
+
 ## 2026-12-16
 
 ### 제출 전 확인

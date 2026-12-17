@@ -28,6 +28,7 @@ test 점수는 이 판정에 쓰지 않았다. 참고로 tuning 후 설정의 te
 - GNN은 GPU에서 다시 학습했다. 같은 컴퓨터에서 두 번 실행해도 GraphSAGE와 GAT의 test PR-AUC(seed 10개 평균)는 최대 0.006 달라진다. MLP와 LightGBM은 두 번 모두 같았다.
 - 초록과 6.8절의 재학습 값 0.175와 0.439는 feature 57개 LightGBM의 결과다. 최종 ensemble을 같은 방식으로 다시 학습하면 0.081에서 0.162로만 오른다.
 - 표 7의 random forest는 분할 후보를 57개 중 50개로 둔 설정이다. 후보를 7개로 줄이면 test PR-AUC가 0.647로 최종 ensemble(0.641)보다 높다. CV PR-AUC는 0.670으로 최종 ensemble(0.780)보다 낮고 test를 본 뒤의 분석이므로 모델 선택에는 쓰지 않았지만, 보고서 6.1절에 그대로 적었다.
+- 6.6절과 6.8절의 실험(e6b, e7, e7c, confirm, e8, e9, shift_analysis, eval_reliability, theory_checks)은 기준 환경에서 처음부터 다시 돌렸고 약 80분이 걸렸다. 보고서에 실린 값 가운데 달라진 것은 HDBSCAN(0.111에서 0.110)과 label 10%에서의 self-training 이득(0.012에서 0.011)뿐이고 결론은 같다.
 
 ## clean-room 확인
 

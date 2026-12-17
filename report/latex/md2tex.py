@@ -40,6 +40,7 @@ def inline(s):
     s = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"\\textit{\1}", s)
     s = re.sub(r'"([^"]+)"', r"“\1”", s)
     s = s.replace("→", "$\\rightarrow$").replace("±", "$\\pm$").replace("×", "$\\times$").replace("√", "$\\surd$")
+    s = re.sub(r"(?<=\x00)~(?=\x00)", "--", s)
     s = re.sub(r"(?<=[\d%])~(?=[\d−])", "--", s)
     s = re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m[1])], s)
     s = re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m[1])], s)
@@ -84,7 +85,7 @@ def convert(md):
             out += ["\\begin{codebox}", "\\begin{code}"] + lines[i + 1:j] + ["\\end{code}", "\\end{codebox}", ""]
             i = j + 1
         elif ln.startswith("# 참고 문헌"):
-            out.append("\\begin{thebibliography}{11}\\small\\setlength{\\itemsep}{3pt}")
+            out.append("\\begin{thebibliography}{11}\\footnotesize\\linespread{1.0}\\selectfont\\setlength{\\itemsep}{1pt}")
             for m in re.finditer(r"^\[(\d+)\] (.+)$", "\n".join(lines[i:]), re.M):
                 out.append(f"\\bibitem{{r{m[1]}}} " + inline(m[2]))
             out.append("\\end{thebibliography}")

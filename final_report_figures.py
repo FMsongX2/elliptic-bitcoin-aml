@@ -547,7 +547,7 @@ def fig20_pr_curve():
     for period, name, color in [("35~49", "steps 35-49 (all test)", DARK), ("35~42", "steps 35-42", BLUE), ("43~49", "steps 43-49", ORANGE)]:
         rows = curve[curve["period"] == period].sort_values(["recall", "precision"], ascending=[True, False])
         base = rows["base_rate"].iloc[0]
-        left.plot(rows["recall"], rows["precision"], color=color, lw=1.8, label=f"{name}, random {base:.3f}")
+        left.plot(rows["recall"], rows["precision"], color=color, lw=1.8, label=f"{period.replace('~', '-')} (random {base:.3f})")
         left.axhline(base, color=color, ls=":", lw=1.2)
         k = topk[topk["period"] == period]
         right.plot(range(len(k)), k["precision"], color=color, marker="o", lw=1.8, label=name)

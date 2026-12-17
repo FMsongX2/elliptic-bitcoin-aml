@@ -536,7 +536,7 @@ ensemble의 두 모델을 CV PR-AUC로 tuning했다(그림 13). LightGBM은 탐�
 ![그림 15. 공개한 train label의 비율에 따른 test PR-AUC.](figures/fig15_label_efficiency.png){width=88%}
 
 - label이 1%(299건)일 때 self-training이 PR-AUC를 0.489에서 0.544로 0.055 올렸다. 신뢰구간은 0.033~0.076이다.
-- label이 5%일 때는 차이가 없다(0.594 대 0.593). 10%일 때는 self-training이 0.012 높지만 신뢰구간이 0을 포함한다.
+- label이 5%일 때는 차이가 없다(0.594 대 0.593). 10%일 때는 self-training이 0.011 높지만 신뢰구간이 0을 포함한다.
 - label을 5%만 써도 100%를 쓴 LightGBM(0.593, seed 6개 평균)과 같은 수준이 된다. 10%일 때는 0.624로 100%보다 0.031 높게 나왔지만 이 차이도 신뢰구간이 0을 포함한다. 같은 시기의 label은 더 모아도 test 성능이 오르지 않는다.
 
 label이 매우 적을 때만 pseudo-label이 도움이 된다. label이 충분해지면 pseudo-label이 더하는 정보는 줄고, 틀린 pseudo-label을 다시 학습하는 위험만 남는다. 6.4절의 ensemble에 self-training(확률 0.9 이상을 불법, 0.02 이하를 합법으로 한 번 붙인 설정)을 적용했을 때도 CV PR-AUC가 0.780에서 0.756로 내려갔다.
@@ -586,7 +586,7 @@ $$
 - 새 label의 양에 따른 효과도 확인했다. 1~42의 label만 쓰면 46~49 구간의 PR-AUC는 0.212이고, 43~45의 label 418건을 더하면 0.271, 4,182건을 모두 더하면 0.460이다.
 - 43~49 구간은 time step마다 불법 거래가 2~56건뿐이어서 time step별 PR-AUC가 크게 흔들린다.
 
-최종 ensemble도 같은 방식으로 다시 학습했다(그림 21). feature와 설정은 그대로 두고 학습 데이터만 늘렸다. time step별 PR-AUC 평균은 43~49 구간에서 0.081에서 0.162로, 35~42 구간에서 0.737에서 0.800으로 올랐다. 방향은 같지만 43~49 구간의 회복 폭은 feature 57개 LightGBM보다 훨씬 작다. 최종 ensemble은 분포가 바뀌기 전의 time step 1~34에서 고른 feature와 강한 regularization을 쓴다. 앞으로 변하지 않을 것을 가정한 이 선택이, 새 유형을 적은 수의 label로 빨리 배워야 하는 상황에서는 불리했을 수 있다. 원인을 따로 검증하지는 않았다.
+최종 ensemble도 같은 방식으로 다시 학습했다(그림 21). feature와 설정은 그대로 두고 학습 데이터만 늘렸다. time step별 PR-AUC 평균은 43~49 구간에서 0.081에서 0.162로, 35~42 구간에서 0.737에서 0.800으로 올랐다. 방향은 같지만 43~49 구간의 회복 폭은 feature 57개 LightGBM보다 훨씬 작다. 한 번만 학습했을 때의 값도 이 구간에서는 feature 57개 LightGBM(0.175)보다 낮다. 최종 ensemble은 분포가 바뀌기 전의 time step 1~34에서 고른 feature와 강한 regularization을 쓴다. 앞으로 변하지 않을 것을 가정한 이 선택이, 새 유형을 적은 수의 label로 빨리 배워야 하는 상황에서는 불리했을 수 있다. 원인을 따로 검증하지는 않았다.
 
 위의 값은 label이 다음 time step 전에 모두 확보된다고 가정한 것이다. 실제로는 불법 여부를 확정하는 데 시간이 걸린다. label이 한 step 더 늦어 $t-2$까지만 쓸 수 있으면 최종 ensemble의 43~49 구간 평균은 0.143이다.
 

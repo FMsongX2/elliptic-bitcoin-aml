@@ -4,7 +4,7 @@
 
 ## 결론
 
-**거래가 일어난 순간에 알 수 있는 feature 57개만으로, label 5-10%면 PR-AUC 0.59-0.64까지 탐지한다(random 0.065). label을 100%까지 늘려도 5-10%보다 낫다고 판정되지 않았고, 성능은 시간이 지나면서 떨어진다. 43번째 time step에 dark market이 폐쇄된 뒤에는 크게 떨어지며, 그 뒤의 새 label을 더하면 일부 회복한다.**
+**거래가 일어난 순간에 알 수 있는 feature 57개만으로, label 5-10%면 PR-AUC 0.59-0.63까지 탐지한다(random 0.065). label을 100%까지 늘려도 5-10%보다 낫다고 판정되지 않았고, 성능은 시간이 지나면서 떨어진다. 43번째 time step에 dark market이 폐쇄된 뒤에는 크게 떨어지며, 그 뒤의 새 label을 더하면 일부 회복한다.**
 
 <!-- table:headline -->
 
@@ -17,7 +17,7 @@
 | LightGBM | 5% | **0.594** | 0.334-0.727 | 0.736 | 0.050 |
 | Self-training | 5% | **0.593** | 0.336-0.728 | 0.748 | 0.047 |
 | LightGBM | 10% | **0.624** | 0.365-0.755 | 0.750 | 0.070 |
-| Self-training | 10% | **0.635** | 0.387-0.760 | 0.765 | 0.072 |
+| Self-training | 10% | **0.635** | 0.385-0.759 | 0.766 | 0.070 |
 | LightGBM | 100% | **0.593** | 0.332-0.735 | 0.733 | 0.091 |
 
 <!-- /table -->
@@ -176,10 +176,10 @@ BIRCH와 One-Class SVM은 sample 1만 건, HDBSCAN은 2만 건, Kernel PCA는 5�
 | PCA reconstruction | std_notp | 0.640 | **0.177** | 0.275 | 0.277 | 0.272 | 0.272 | 0.023 |
 | GMM component | quantile | 0.408 | **0.156** | 0.263 | 0.164 | 0.668 | 0.237 | 0.022 |
 | One-Class SVM | std_notp | 0.452 | **0.149** | 0.176 | 0.175 | 0.177 | 0.234 | 0.025 |
-| HDBSCAN | quantile | 0.465 | **0.111** | 0.174 | 0.117 | 0.345 | 0.174 | 0.024 |
+| HDBSCAN | quantile | 0.465 | **0.110** | 0.175 | 0.117 | 0.345 | 0.171 | 0.024 |
 | Kernel PCA reconstruction | std_notp | 0.486 | **0.098** | 0.120 | 0.095 | 0.163 | 0.148 | 0.024 |
 | Isolation Forest | std | 0.408 | **0.097** | 0.114 | 0.092 | 0.148 | 0.149 | 0.021 |
-| GMM density | std | 0.507 | **0.080** | 0.105 | 0.070 | 0.212 | 0.116 | 0.020 |
+| GMM density | std | 0.507 | **0.080** | 0.105 | 0.070 | 0.209 | 0.116 | 0.020 |
 
 <!-- /table -->
 
@@ -230,15 +230,15 @@ seed 3개의 test PR-AUC다.
 | LightGBM (54개 feature) | 0.537 ± 0.059 | 0.585 ± 0.035 | 0.594 ± 0.025 | 0.602 ± 0.013 | 0.590 ± 0.003 |
 | Self-training | 0.589 ± 0.012 | 0.629 ± 0.039 | 0.645 ± 0.024 | 0.643 ± 0.038 | 0.564 ± 0.019 |
 | Label Spreading | 0.370 ± 0.126 | 0.571 ± 0.023 | 0.562 ± 0.041 | 0.607 ± 0.036 | 0.629 ± 0.007 |
-| Cluster representative | 0.475 ± 0.056 | 0.630 ± 0.031 | 0.643 ± 0.016 | - | - |
-| Cluster label propagation | 0.539 ± 0.056 | 0.623 ± 0.011 | 0.618 ± 0.041 | - | - |
-| Active learning | 0.563 ± 0.058 | 0.491 ± 0.068 | 0.549 ± 0.017 | - | - |
+| Cluster representative | 0.480 ± 0.052 | 0.608 ± 0.015 | 0.638 ± 0.019 | - | - |
+| Cluster label propagation | 0.552 ± 0.032 | 0.581 ± 0.075 | 0.608 ± 0.052 | - | - |
+| Active learning | 0.552 ± 0.064 | 0.483 ± 0.045 | 0.570 ± 0.030 | - | - |
 
 <!-- /table -->
 
 (± 는 standard deviation. cluster 방법은 빈 cluster 때문에 10%에서 2,983-2,987건을 썼다)
 
-같은 seed끼리 LightGBM과 비교해 판정 기준을 넘은 것은 셋뿐이다. Label Spreading 100%가 높고, Active learning 10%와 54개 feature 10%가 낮다. 나머지 차이는 판정 불가다.
+같은 seed끼리 LightGBM과 비교해 판정 기준을 넘은 것은 둘뿐이다. Label Spreading 100%가 높고, 54개 feature 10%가 낮다. Active learning은 5%와 10%에서 mean이 0.05 이상 낮지만 기준에는 못 미친다. 나머지 차이는 판정 불가다.
 
 ![그림 3. semi-supervised 방법과 LightGBM 비교](../figures/fig04_e7.png)
 
@@ -264,9 +264,9 @@ threshold는 0.05-0.95를 0.01 간격으로 나눈 91개 후보 중 validation F
 | 방법 | 1% | 5% | 10% |
 |---|---|---|---|
 | LightGBM | 0.547 (0.63 / 0.50) | 0.568 (0.75 / 0.46) | 0.508 (0.70 / 0.45) |
-| Self-training | 0.593 (0.75 / 0.50) | 0.600 (0.82 / 0.47) | 0.578 (0.83 / 0.46) |
+| Self-training | 0.593 (0.75 / 0.50) | 0.599 (0.82 / 0.47) | 0.578 (0.83 / 0.46) |
 | Label Spreading | 0.267 (0.36 / 0.36) | 0.525 (0.61 / 0.52) | 0.556 (0.69 / 0.48) |
-| Cluster representative | 0.423 (0.55 / 0.41) | 0.592 (0.76 / 0.48) | 0.597 (0.82 / 0.47) |
+| Cluster representative | 0.435 (0.53 / 0.43) | 0.530 (0.75 / 0.43) | 0.599 (0.75 / 0.50) |
 
 <!-- /table -->
 
@@ -301,7 +301,7 @@ Self-training과 LightGBM은 seed 6개로 늘려 비교했다. 여기부터 Self
 |---|---|---|---|
 | Self-training 1% - LightGBM 1% | +0.055 ± 0.015 | 0.033에서 0.076 | **높다** |
 | Self-training 5% - LightGBM 5% | -0.001 ± 0.010 | -0.025에서 0.026 | 판정 불가 |
-| Self-training 10% - LightGBM 10% | +0.012 ± 0.011 | -0.008에서 0.031 | 판정 불가 |
+| Self-training 10% - LightGBM 10% | +0.011 ± 0.011 | -0.010에서 0.031 | 판정 불가 |
 
 <!-- /table -->
 
@@ -316,7 +316,7 @@ Self-training과 LightGBM은 seed 6개로 늘려 비교했다. 여기부터 Self
 | LightGBM 10% - LightGBM 100% | +0.031 ± 0.010 | -0.018에서 0.077 | 판정 불가 |
 | Self-training 1% - LightGBM 100% | -0.048 ± 0.032 | -0.129에서 0.043 | 판정 불가 |
 | Self-training 5% - LightGBM 100% | +0.001 ± 0.016 | -0.074에서 0.061 | 판정 불가 |
-| Self-training 10% - LightGBM 100% | +0.043 ± 0.014 | -0.012에서 0.091 | 판정 불가 |
+| Self-training 10% - LightGBM 100% | +0.042 ± 0.014 | -0.012에서 0.090 | 판정 불가 |
 
 <!-- /table -->
 
@@ -330,8 +330,8 @@ Base hyperparameter 4종, 최근 거래 weight 4종, unsupervised score feature 
 
 | 바꾼 것 | test PR-AUC (1/5/10% mean) |
 |---|---|
-| Base hyperparameter | team config 0.569, small 0.560, balanced 0.565, shallow 0.557 |
-| 최근 거래 weight | 없음 0.569, half-life 20 0.565, half-life 10 0.562, half-life 5 0.555 |
+| Base hyperparameter | team config 0.568, small 0.560, balanced 0.565, shallow 0.557 |
+| 최근 거래 weight | 없음 0.569, half-life 20 0.565, half-life 10 0.561, half-life 5 0.555 |
 | unsupervised score feature | 없음 0.576, 있음 0.550 |
 
 <!-- /table -->
@@ -347,16 +347,16 @@ team config 위에서 기본(threshold 0.95)과의 차이다(seed 3개).
 | variant (기본은 threshold 0.95) | 1% | 5% | 10% |
 |---|---|---|---|
 | illicit 0.7 / licit 0.95 | -0.036 ± 0.019 | +0.017 ± 0.003 | +0.003 ± 0.009 |
-| illicit 0.85 / licit 0.95 | -0.022 ± 0.011 | +0.017 ± 0.004 | -0.002 ± 0.009 |
+| illicit 0.85 / licit 0.95 | -0.022 ± 0.011 | +0.017 ± 0.004 | -0.001 ± 0.008 |
 | threshold 0.9 | -0.026 ± 0.015 | +0.010 ± 0.008 | -0.009 ± 0.008 |
 | threshold 0.9, weight 0.5 | -0.028 ± 0.017 | +0.004 ± 0.004 | -0.016 ± 0.008 |
 | threshold 0.99 | +0.028 ± 0.012 | -0.004 ± 0.014 | 0.000 ± 0.008 |
-| illicit 0.7 / licit 0.95, class balancing | -0.170 ± 0.054 | -0.095 ± 0.065 | -0.036 ± 0.044 |
-| illicit 0.85 / licit 0.95, class balancing | -0.165 ± 0.041 | -0.105 ± 0.054 | -0.065 ± 0.051 |
-| threshold 0.9, class balancing | -0.167 ± 0.067 | -0.099 ± 0.045 | -0.059 ± 0.052 |
-| threshold 0.9, class balancing, weight 0.5 | -0.159 ± 0.058 | -0.084 ± 0.056 | -0.055 ± 0.042 |
-| threshold 0.95, class balancing | -0.184 ± 0.072 | -0.083 ± 0.031 | -0.082 ± 0.038 |
-| threshold 0.99, class balancing | -0.237 ± 0.083 | -0.092 ± 0.051 | -0.063 ± 0.038 |
+| illicit 0.7 / licit 0.95, class balancing | -0.158 ± 0.055 | -0.094 ± 0.067 | -0.032 ± 0.044 |
+| illicit 0.85 / licit 0.95, class balancing | -0.169 ± 0.052 | -0.100 ± 0.057 | -0.062 ± 0.048 |
+| threshold 0.9, class balancing | -0.172 ± 0.047 | -0.100 ± 0.054 | -0.060 ± 0.052 |
+| threshold 0.9, class balancing, weight 0.5 | -0.173 ± 0.064 | -0.092 ± 0.051 | -0.061 ± 0.041 |
+| threshold 0.95, class balancing | -0.193 ± 0.079 | -0.096 ± 0.040 | -0.067 ± 0.039 |
+| threshold 0.99, class balancing | -0.227 ± 0.063 | -0.084 ± 0.045 | -0.059 ± 0.028 |
 
 <!-- /table -->
 
@@ -418,10 +418,10 @@ Self-training, LightGBM, Label Spreading을 합쳤다. 미래 time step을 쓰�
 |---|---|---|---|
 | Ensemble (past-only rank) 1% - Self-training 1% | -0.027 ± 0.018 | -0.097에서 0.024 | 판정 불가 |
 | Ensemble (past-only rank) 5% - Self-training 5% | -0.013 ± 0.009 | -0.071에서 0.039 | 판정 불가 |
-| Ensemble (past-only rank) 10% - Self-training 10% | -0.030 ± 0.004 | -0.107에서 0.023 | 판정 불가 |
+| Ensemble (past-only rank) 10% - Self-training 10% | -0.029 ± 0.004 | -0.107에서 0.023 | 판정 불가 |
 | Ensemble (soft voting) 1% - Self-training 1% | +0.009 ± 0.017 | -0.021에서 0.032 | 판정 불가 |
 | Ensemble (soft voting) 5% - Self-training 5% | +0.007 ± 0.011 | -0.016에서 0.037 | 판정 불가 |
-| Ensemble (soft voting) 10% - Self-training 10% | -0.002 ± 0.007 | -0.038에서 0.042 | 판정 불가 |
+| Ensemble (soft voting) 10% - Self-training 10% | -0.002 ± 0.008 | -0.037에서 0.043 | 판정 불가 |
 
 <!-- /table -->
 
@@ -693,7 +693,7 @@ Self-training과 LightGBM은 probability error의 correlation이 높다. Label S
 | LightGBM 1% | 0.883 | 0.467 |
 | Self-training 1% | 0.885 | 0.504 |
 | LightGBM 10% | 0.923 | 0.786 |
-| Self-training 10% | 0.931 | 0.802 |
+| Self-training 10% | 0.931 | 0.798 |
 
 <!-- /table -->
 
@@ -713,8 +713,8 @@ labeled 거래 안에서만 ranking을 매긴 값이다. 실제로는 unlabeled 
 | LightGBM 1% | 0.517 | 0.590 | 0.106 | 0.025 |
 | Self-training 1% | 0.554 | 0.633 | 0.120 | 0.029 |
 | LightGBM 10% | 0.529 | 0.605 | 0.372 | 0.090 |
-| Self-training 10% | 0.558 | 0.637 | 0.393 | 0.095 |
-| Ensemble (past-only rank) 10% | 0.580 | 0.663 | 0.433 | 0.105 |
+| Self-training 10% | 0.559 | 0.639 | 0.386 | 0.093 |
+| Ensemble (past-only rank) 10% | 0.581 | 0.664 | 0.430 | 0.104 |
 | Ensemble (soft voting) 10% | 0.587 | 0.671 | 0.298 | 0.072 |
 | LightGBM 100% | 0.537 | 0.613 | 0.407 | 0.098 |
 
@@ -751,7 +751,7 @@ seed별로 잰 뒤 average했다. ECE(Expected Calibration Error)는 예측 prob
 - **bootstrap CI도 완전하지 않다.** time step 간 연속성과 같은 주체(지갑, 서비스)의 거래끼리의 dependence를 반영하지 못한다.
 - **label이 random으로 붙은 것이 아니다.** 출처가 확인된 거래에만 label이 있어, unlabeled 거래는 성질이 다를 수 있다.
 - **43 이후 변화의 원인은 확정할 수 없다.** dark market 폐쇄는 원 논문의 해석이고, label 기준이 함께 바뀌었을 수도 있다.
-- **cluster-based 방법은 실행 환경에 민감하다.** Colab(scikit-learn 1.7.2)과 local(1.9.1)에서 run당 최대 0.10 달랐다. 4.2절은 Colab, 2.3절은 local 결과다.
+- **cluster-based 방법은 실행 환경에 민감하다.** Colab(scikit-learn 1.7.2)과 local(1.9.1)에서 run당 최대 0.10 달랐다. 이 문서의 표는 모두 ENVIRONMENT.md의 환경에서 다시 낸 값이다.
 - **seed가 3개인 실험이 있다.** 4.2절, 5장, 7.3절, 7.5절의 작은 차이는 우열의 근거로 쓰지 않는다.
 - **거래 graph 구조는 쓰지 않았다.** GNN과 graph-based propagation은 이번 범위 밖이다.
 

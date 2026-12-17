@@ -120,6 +120,7 @@ for k, old in [("LGBM 1%", .489), ("ST 1%", .544), ("LGBM 5%", .594), ("ST 5%", 
 pa = csv("eval_paired.csv").set_index(["a", "b"])
 pr = pa.loc[("ST 1%", "LGBM 1%")]
 lo, hi = "ci95_low_steps", "ci95_high_steps"
+add("6.6절", "label 10%, self-training의 이득", .012, pa.loc[("ST 10%", "LGBM 10%"), "diff"], "eval_reliability.py")
 add("6.6절", "label 1%, 차이의 95% 신뢰구간 아래쪽", .033, pr[lo], "eval_reliability.py")
 add("6.6절", "label 1%, 차이의 95% 신뢰구간 위쪽", .076, pr[hi], "eval_reliability.py")
 roll = csv("e8_partB.csv").groupby(["variant", "test_step"])["pr_auc"].mean().unstack(0)

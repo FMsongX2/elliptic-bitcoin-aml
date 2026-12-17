@@ -812,7 +812,7 @@ scorecard $C$ & 0.01, 0.02, 0.05, 0.1, 0.2, 0.5 \\
 
 \begin{itemize}
   \item label이 1\%(299건)일 때 self-training이 PR-AUC를 0.489에서 0.544로 0.055 올렸다. 신뢰구간은 0.033--0.076이다.
-  \item label이 5\%일 때는 차이가 없다(0.594 대 0.593). 10\%일 때는 self-training이 0.012 높지만 신뢰구간이 0을 포함한다.
+  \item label이 5\%일 때는 차이가 없다(0.594 대 0.593). 10\%일 때는 self-training이 0.011 높지만 신뢰구간이 0을 포함한다.
   \item label을 5\%만 써도 100\%를 쓴 LightGBM(0.593, seed 6개 평균)과 같은 수준이 된다. 10\%일 때는 0.624로 100\%보다 0.031 높게 나왔지만 이 차이도 신뢰구간이 0을 포함한다. 같은 시기의 label은 더 모아도 test 성능이 오르지 않는다.
 \end{itemize}
 
@@ -896,7 +896,7 @@ feature 57개에서 embedding이 더한 0.030은 graph feature가 더한 0.021�
 \end{itemize}
 
 
-최종 ensemble도 같은 방식으로 다시 학습했다(그림~\ref{fig:21}). feature와 설정은 그대로 두고 학습 데이터만 늘렸다. time step별 PR-AUC 평균은 43--49 구간에서 0.081에서 0.162로, 35--42 구간에서 0.737에서 0.800으로 올랐다. 방향은 같지만 43--49 구간의 회복 폭은 feature 57개 LightGBM보다 훨씬 작다. 최종 ensemble은 분포가 바뀌기 전의 time step 1--34에서 고른 feature와 강한 regularization을 쓴다. 앞으로 변하지 않을 것을 가정한 이 선택이, 새 유형을 적은 수의 label로 빨리 배워야 하는 상황에서는 불리했을 수 있다. 원인을 따로 검증하지는 않았다.
+최종 ensemble도 같은 방식으로 다시 학습했다(그림~\ref{fig:21}). feature와 설정은 그대로 두고 학습 데이터만 늘렸다. time step별 PR-AUC 평균은 43--49 구간에서 0.081에서 0.162로, 35--42 구간에서 0.737에서 0.800으로 올랐다. 방향은 같지만 43--49 구간의 회복 폭은 feature 57개 LightGBM보다 훨씬 작다. 한 번만 학습했을 때의 값도 이 구간에서는 feature 57개 LightGBM(0.175)보다 낮다. 최종 ensemble은 분포가 바뀌기 전의 time step 1--34에서 고른 feature와 강한 regularization을 쓴다. 앞으로 변하지 않을 것을 가정한 이 선택이, 새 유형을 적은 수의 label로 빨리 배워야 하는 상황에서는 불리했을 수 있다. 원인을 따로 검증하지는 않았다.
 
 위의 값은 label이 다음 time step 전에 모두 확보된다고 가정한 것이다. 실제로는 불법 여부를 확정하는 데 시간이 걸린다. label이 한 step 더 늦어 $t-2$까지만 쓸 수 있으면 최종 ensemble의 43--49 구간 평균은 0.143이다.
 
@@ -1007,9 +1007,9 @@ log_result("E2", "LightGBM", "time", seed, metrics)
 \toprule
 \thead{함수} & \thead{역할} \\
 \midrule
-\cd{load\_\allowbreak{}dataset} & feature와 label을 합친 표를 만든다. feature 열 이름은 \cd{local\_\allowbreak{}0}~\cd{local\_\allowbreak{}92}, \cd{agg\_\allowbreak{}0}~\cd{agg\_\allowbreak{}71}이다 \\
+\cd{load\_\allowbreak{}dataset} & feature와 label을 합친 표를 만든다. feature 열 이름은 \cd{local\_\allowbreak{}0}--\cd{local\_\allowbreak{}92}, \cd{agg\_\allowbreak{}0}--\cd{agg\_\allowbreak{}71}이다 \\
 \cd{split} & time step으로 train, validation, test를 나눈다 \\
-\cd{feature\_\allowbreak{}cols} & feature 묶음의 열 이름을 돌려준다. 거래 자체는 \cd{local\_\allowbreak{}0}~\cd{local\_\allowbreak{}20}, 이전 거래 집계는 \cd{agg\_\allowbreak{}0}~\cd{agg\_\allowbreak{}35}다 \\
+\cd{feature\_\allowbreak{}cols} & feature 묶음의 열 이름을 돌려준다. 거래 자체는 \cd{local\_\allowbreak{}0}--\cd{local\_\allowbreak{}20}, 이전 거래 집계는 \cd{agg\_\allowbreak{}0}--\cd{agg\_\allowbreak{}35}다 \\
 \cd{evaluate} & 불법 class 기준의 precision, recall, F1, PR-AUC를 계산한다 \\
 \cd{tune\_\allowbreak{}threshold} & F1이 가장 높은 threshold를 찾는다 \\
 \cd{z\_\allowbreak{}to\_\allowbreak{}count} & 표준화된 개수 feature를 실제 개수로 되돌린다 \\
@@ -1098,7 +1098,7 @@ python final_report_figures.py     # 보고서의 그림
 
 인자의 뜻은 다음과 같다. \cd{--setting B}는 거래 시점 feature 57개를 쓴다는 뜻이다. \cd{base}는 LightGBM의 설정으로, \cd{team}은 \ref{sec:6.1}절의 기본 설정이고 \cd{small}은 tree 300개, leaf 15개, leaf당 최소 5건, \cd{reg\_\allowbreak{}lambda} 1.0이다. \cd{half\_\allowbreak{}life}가 $h$이면 $h$ step 전의 거래마다 sample weight를 절반으로 줄이고, \cd{null}이면 가중치를 똑같이 둔다. \cd{unsup}은 PCA 복원 오차와 BIRCH 거리를 feature로 더할지를 정한다.
 
-\begin{thebibliography}{11}\small\setlength{\itemsep}{3pt}
+\begin{thebibliography}{11}\footnotesize\linespread{1.0}\selectfont\setlength{\itemsep}{1pt}
 \bibitem{r1} M. Weber, G. Domeniconi, J. Chen, D. K. I. Weidele, C. Bellei, T. Robinson, and C. E. Leiserson, “Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics,” \textit{KDD Workshop on Anomaly Detection in Finance}, 2019.
 \bibitem{r2} M. Šafář, J. Pluskal, V. Veselý, and O. Ryšavý, “The enemy of reproducibility is opacity: What's inside the Elliptic bitcoin dataset (and why it is wrong),” \textit{Forensic Science International: Digital Investigation}, vol. 57, 302124, 2026.
 \bibitem{r3} J. Davis and M. Goadrich, “The Relationship Between Precision-Recall and ROC Curves,” \textit{Proc. International Conference on Machine Learning (ICML)}, 2006.

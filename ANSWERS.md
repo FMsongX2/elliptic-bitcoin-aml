@@ -8,7 +8,7 @@
 
 - self-training의 3만 건(`e7c_search.py`의 `ST_UNLABELED_CAP = 30000`)은 fit 구간 안에서 뽑는다. test를 채점할 때는 time step 1~34, CV fold에서는 그 fold의 학습 구간이다. 여기에는 원래 label이 없는 거래와, label을 일부만 공개하는 실험에서 감춘 train 거래가 함께 들어간다. `e7_semi_supervised.py`의 상한은 6만 건이고 구간은 같다.
 - unsupervised detector는 설정을 고를 때 time step 1~30, 최종 채점 때 1~34의 전체 거래로 학습한다. BIRCH의 1만 건은 이 구간에서 무작위로 뽑은 것이다. One-Class SVM은 1만 건, Kernel PCA는 5천 건, HDBSCAN은 2만 건을 뽑는다.
-- notebook의 self-training(6.6절의 CV 0.758)은 fold마다 $t \le T$인 label 없는 거래만 쓴다.
+- notebook의 self-training(6.6절의 CV PR-AUC 0.756)은 fold마다 $t \le T$인 label 없는 거래만 쓴다.
 
 test 구간의 거래를 label 없이 보는 곳이 두 군데 있다. 확률 보정과 상대 수준은 보고서 7.2절에 적었다.
 
