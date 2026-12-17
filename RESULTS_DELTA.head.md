@@ -28,3 +28,11 @@ test 점수는 이 판정에 쓰지 않았다. 참고로 tuning 후 설정의 te
 - GNN은 GPU에서 다시 학습했다. 같은 컴퓨터에서 두 번 실행해도 GraphSAGE와 GAT의 test PR-AUC(seed 10개 평균)는 최대 0.006 달라진다. MLP와 LightGBM은 두 번 모두 같았다.
 - 초록과 6.8절의 재학습 값 0.175와 0.439는 feature 57개 LightGBM의 결과다. 최종 ensemble을 같은 방식으로 다시 학습하면 0.081에서 0.162로만 오른다.
 - 표 7의 random forest는 분할 후보를 57개 중 50개로 둔 설정이다. 후보를 7개로 줄이면 test PR-AUC가 0.647로 최종 ensemble(0.641)보다 높다. CV PR-AUC는 0.670으로 최종 ensemble(0.780)보다 낮고 test를 본 뒤의 분석이므로 모델 선택에는 쓰지 않았지만, 보고서 6.1절에 그대로 적었다.
+
+## clean-room 확인
+
+저장소를 새로 clone하고 새 venv에 `requirements.txt`와 `requirements-dev.txt`만 설치한 뒤 `bash run_all.sh`를 실행했다. 26분 만에 오류 없이 끝났고 `pytest tests`의 67개 test도 통과했다.
+
+- notebook에 출력된 소수 1,414개와 결과 CSV가 첫 실행과 모두 같다. 다른 것은 경로, 소요 시간, Python patch 버전 표시뿐이다.
+- Python patch 버전은 첫 실행이 3.11.3, clean-room이 3.11.18이었다.
+- `--full`과 `--gpu`의 실험은 clean-room에서 다시 돌리지 않았다. 같은 script를 별도 폴더에서 한 번 실행했고, GNN은 두 번 실행해 비교했다.
