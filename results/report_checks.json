@@ -53,6 +53,42 @@
    "share_of_illicit_that_is_1in1out": 0.0
   }
  },
+ "non_monotonic": {
+  "usable": 47,
+  "non_monotonic": 30,
+  "names": [
+   "local_0",
+   "local_1",
+   "local_2",
+   "local_7",
+   "local_8",
+   "local_10",
+   "local_11",
+   "local_12",
+   "local_15",
+   "local_16",
+   "local_18",
+   "agg_0",
+   "agg_4",
+   "agg_5",
+   "agg_7",
+   "agg_12",
+   "agg_13",
+   "agg_15",
+   "agg_16",
+   "agg_17",
+   "agg_18",
+   "agg_19",
+   "agg_21",
+   "agg_22",
+   "agg_23",
+   "agg_28",
+   "agg_29",
+   "agg_30",
+   "agg_34",
+   "agg_35"
+  ]
+ },
  "tree_depth": {
   "1": {
    "threshold": 0.05,

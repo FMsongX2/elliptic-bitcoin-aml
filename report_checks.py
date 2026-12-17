@@ -9,6 +9,8 @@
    trend = feature 값과 time step의 Spearman 상관 절댓값, eta2 = time step 사이 분산 / 전체 분산
 6) time step별 feature 중앙값과 전체 거래 수, PCA 첫 두 축의 설명 분산 비율
 
+7) feature 값을 10개 분위수 구간으로 나눴을 때, 불법 비율이 가운데 구간에서 가장 높거나 낮은 feature의 수 (1~34)
+
 실행: python report_checks.py
 결과: results/report_checks.json
 """
@@ -97,6 +99,24 @@ def step_profile(df_all, df, cols):
             .explained_variance_ratio_.round(4).tolist()}
 
 
+def non_monotonic(train, cols):
+    """구간을 4개 이상 만들 수 있는 feature 가운데, 불법 비율의 최댓값이나 최솟값이 가운데 구간에 있고
+    양 끝 구간과의 차이가 두 구간 표준오차 합의 4배를 넘는 것을 센다."""
+    y, usable, names = train["y"].astype(int).values, 0, []
+    for c in cols:
+        g = pd.DataFrame({"q": pd.qcut(train[c], 10, duplicates="drop"), "y": y}).groupby("q", observed=True)["y"].agg(["mean", "size"])
+        if len(g) < 4:
+            continue
+        usable += 1
+        rate, se = g["mean"].values, np.sqrt(y.mean() * (1 - y.mean()) / g["size"].values)
+
+        def inner(t, sign):
+            return 0 < t < len(rate) - 1 and all(sign * (rate[t] - rate[k]) > 4 * (se[t] + se[k]) for k in (0, -1))
+        if inner(rate.argmax(), 1) or inner(rate.argmin(), -1):
+            names.append(c)
+    return {"usable": usable, "non_monotonic": len(names), "names": names}
+
+
 def main():
     df_all = load_dataset(labeled_only=False)
     df = df_all[df_all["y"].notna()].copy()
@@ -105,6 +125,7 @@ def main():
     cols = feature_cols(df, "time")
     out = {"split": split_stats(df),
            "one_in_one_out": one_in_one_out(df_all, df),
+           "non_monotonic": non_monotonic(df[df["time_step"] <= max(VAL_STEPS)], feature_cols(df, "time")),
            "tree_depth": tree_depth_curve(train, val, test, cols),
            "lightgbm_default": lightgbm_train_fit(train, val, test, cols),
            "feature_stability": feature_stability(df_all, cols),

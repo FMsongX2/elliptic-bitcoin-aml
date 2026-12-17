@@ -12,12 +12,13 @@ DET_SENTENCE = (f"두 컴퓨터의 차이가 어디에서 생겼는지 하나로
 SK_SENTENCE = f"방식을 적어 둔 scorecard의 test PR-AUC는 1.7.2와 1.9.1에서 {sk['explicit']['test_pr_auc'][0]:.4f}로 같았다."
 F1_SENTENCE = (f"기존 연구의 F1과도 비교했다. time series cross-validation의 예측에서 threshold를 정하면(4.4절) feature 165개 LightGBM의 test F1은 {f(same.loc[165,'F1'])}로, 기존 연구가 보고한 F1 0.8 안팎과 같은 수준이다. "
                f"거래 시점 feature 57개에서는 {f(same.loc[57,'F1'])}이다.")
+NM = json.loads((R / "report_checks.json").read_text(encoding="utf-8"))["non_monotonic"]
 C57, RFS = P["cv_57"], P["rf_sqrt"]["mean"]
 RF_SENTENCE = (f"- random forest(0.431)는 깊이 4의 decision tree(0.483)보다 낮다. 분할마다 57개 중 50개를 후보로 두어 tree들이 거의 같은 분할을 고르므로 tree 사이의 상관이 높고, 평균으로 줄어드는 분산이 작다(5.3절). "
                f"실제로 후보를 $\\sqrt{{57}} \\approx 7$개로 줄이면 test PR-AUC는 {f(RFS)}로 오르고, CV PR-AUC도 {f(C57['rf_50'])}에서 {f(C57['rf_sqrt'])}로 오른다. CV에서는 regularization을 적용한 LightGBM의 0.726(6.3절)보다 여전히 낮다. "
                f"test 값만 보면 최종 ensemble({f(b.loc[W,'PR-AUC'])}, 6.4절)보다도 높다. 표 7의 순위는 표에 적은 설정에서의 순위이며, random forest라는 방법 자체의 한계로 읽을 수 없다. 이 값은 test를 본 뒤에 한 사후 분석이어서 모델 선택에는 쓰지 않았다.")
 LR_SENTENCE = (f"- 원래 feature를 그대로 넣은 logistic regression이 가장 낮다. 표준화된 feature에는 값이 매우 큰 거래가 있지만(5.5절) 이것이 낮은 점수의 주된 원인은 아니다. 입력을 $\\pm 10$으로 잘라도 test PR-AUC는 {f(P['lr']['clip10'])}으로 오르지 않았다(CV에서도 {f(C57['lr'])}에서 {f(C57['lr_clip10'])}로 거의 같다). "
-               f"같은 feature 57개를 분위수 구간으로 나눠 넣은 logistic regression(scorecard)은 {f(A[(57,'scorecard')]['test'])}이다(표 14). 학습 구간에서 feature 값을 10개 구간으로 나눠 보면, 구간을 4개 이상으로 나눌 수 있는 47개 중 30개에서 불법 비율이 가운데 구간에서 가장 높거나 가장 낮다. 원래 값을 그대로 넣은 선형 모델은 이런 모양을 feature마다 기울기 하나로 나타내야 하므로 불리했을 것으로 보인다.")
+               f"같은 feature 57개를 분위수 구간으로 나눠 넣은 logistic regression(scorecard)은 {f(A[(57,'scorecard')]['test'])}이다(표 14). 학습 구간에서 feature 값을 10개 구간으로 나눠 보면, 구간을 4개 이상으로 나눌 수 있는 {NM['usable']}개 중 {NM['non_monotonic']}개에서 불법 비율이 가운데 구간에서 양 끝보다 뚜렷하게 높거나 낮다. 원래 값을 그대로 넣은 선형 모델은 이런 모양을 feature마다 기울기 하나로 나타내야 하므로 불리했을 것으로 보인다.")
 g57, g149 = A[(57, "ensemble")], A[(149, "ensemble")]
 ABLATION_TEXT = (f"CV에서는 feature 가공의 몫이 크다. 같은 ensemble에서 feature를 57개에서 149개로 바꾸면 CV 평균이 {f(g57['PR-AUC 평균'])}에서 {f(g149['PR-AUC 평균'])}로 오르고, 오른 폭은 1~4 step 뒤에서 거의 없고 9~15 step 뒤에서 가장 크다"
                  f"({f(g57[H[2]])}에서 {f(g149[H[2]])}). 시기에 따라 변하는 feature를 다룬 의도와 맞는 결과다. test에서는 이 차이가 거의 나타나지 않는다. feature 57개 ensemble이 {f(g57['test'])}, 149개 ensemble이 {f(g149['test'])}이다.")
