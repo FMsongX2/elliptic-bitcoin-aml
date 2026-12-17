@@ -40,11 +40,12 @@ Elliptic 데이터셋에서 불법 거래를 탐지하는 기계학습 팀 프�
 
 자세한 분석은 [docs/01_문제재정의_문헌_데이터.md](docs/01_문제재정의_문헌_데이터.md)에 있다. 설정 B의 unsupervised·semi-supervised와 43번째 time step 이후 분석은 [docs/02_설정B_unsupervised_semi_supervised.md](docs/02_설정B_unsupervised_semi_supervised.md)에 있다.
 
-최종 보고서는 [report/final_report.pdf](report/final_report.pdf)다. 원고는 `report/final_report.md`이고 `bash report/build.sh`로 Word 문서(`final_report.docx`)를 만든다(pandoc 필요). 제출용 PDF는 이 Word 문서를 Word에서 열어 PDF로 저장한 것이다.
+최종 보고서는 [report/final_report_latex.pdf](report/final_report_latex.pdf)다. LaTeX 원고는 `report/latex/main.tex`이고 LuaLaTeX으로 조판한다(Overleaf에서는 compiler를 LuaLaTeX으로 고른다). 앞선 판(`report/final_report.md`, `report/final_report.pdf`)에서 고친 문장은 [REPORT_EDITS.md](REPORT_EDITS.md)에, 다시 실행해 달라진 수치는 [RESULTS_DELTA.md](RESULTS_DELTA.md)에 있다.
 
 ## 구성
 
 ```
+run_all.sh                  보고서의 수치와 그림을 처음부터 다시 만든다
 common.py                   공통 모듈: 데이터 로드, 시간 분할, 평가, 결과 기록
 graph_features.py           엣지리스트 기반 그래프 피처
 download_elliptic.py        Elliptic 다운로드와 검증
@@ -85,7 +86,12 @@ feature_engineering.py      설정 B 가공 feature (shape, pred, pct)
 fe_experiment.py            가공 feature 묶음 비교와 LightGBM regularization
 forward_cv.py               time step 1~34 안의 time series cross-validation
 run_setting_b_all.ipynb     scorecard + LightGBM ensemble: feature 가공, CV, test 채점, tuning, 오류 분석
-blend_extras.py, blend_tuned_test.py  위 notebook 5~6단계의 원본 script (원래 notebook 파일이 있어야 실행된다)
+ensemble_model.py           위 notebook의 ensemble을 module로 옮긴 것
+post_analysis.py            최종 모델의 추가 분석: precision@k, ablation, 재학습, bootstrap
+determinism_check.py        thread 수와 BLAS kernel에 따른 ensemble 수치의 차이
+sklearn_version_check.py    scikit-learn 버전에 따른 scorecard 예측의 차이
+make_results_delta.py       보고서 값과 다시 낸 값의 비교표 (RESULTS_DELTA.md)
+blend_extras.py, blend_tuned_test.py  notebook 5~6단계를 옮긴 참고용 script. 실행할 필요가 없다
 report_checks.py            최종 보고서의 보조 수치 (results/report_checks.json)
 final_report_figures.py     최종 보고서의 그림 (report/figures/)
 report/                     최종 보고서 원고, 그림, 빌드 script
@@ -101,7 +107,25 @@ papers/                     참고 문헌 목록
 ## 실행
 
 ```bash
-pip install -r requirements.txt
+python3.11 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+bash run_all.sh
+```
+
+`run_all.sh`가 데이터를 받는 것부터 그림을 그리는 것까지 순서대로 한다. 인터넷은 데이터를 받을 때만 필요하다.
+
+| 명령 | 다시 만드는 것 | 시간 |
+|---|---|---|
+| `bash run_all.sh` | 4.2절, 6.1~6.5절, 추가 분석, 그림 | 약 26분 |
+| `bash run_all.sh --full` | 6.6절, 6.8절의 실험까지 | 약 2시간 |
+| `bash run_all.sh --gpu` | 6.7절의 GNN까지 (`requirements-gnn.txt`와 GPU 필요) | 11분 추가 |
+| `python -m pytest tests` | 실험 code와 결과 표의 test | 1분 이내 |
+
+시간은 [ENVIRONMENT.md](ENVIRONMENT.md)의 환경(16코어)에서 잰 값이다. 결과 표는 `results/`에, 보고서의 그림은 `report/figures/`에, 실행한 notebook은 `run_setting_b_all_executed.ipynb`에 생긴다. 단계별 log와 소요 시간은 `logs/`에 남는다. `--full`과 `--gpu`를 주지 않으면 6.6~6.8절의 그림은 저장소에 있는 `results/`의 값으로 그린다.
+
+보고서에 쓰지 않은 실험까지 모두 돌리는 순서는 다음과 같다.
+
+```bash
 python download_elliptic.py        # data/elliptic/
 python build_feature_semantics.py  # feature_semantics.csv
 python e2_baseline.py
@@ -145,7 +169,7 @@ python -m pytest tests            # pip install pytest
 
 | 데이터 | 받는 곳 | 위치 |
 |---|---|---|
-| Elliptic | `download_elliptic.py` (Kaggle 또는 PyG 미러) | `data/elliptic/` |
+| Elliptic | `download_elliptic.py` (PyG 미러, `--kaggle`을 주면 Kaggle) | `data/elliptic/` |
 | Elliptic++ | https://github.com/git-disl/EllipticPlusPlus (Google Drive) | `data/ellipticpp/Elliptic++ Dataset/` |
 | 누수 제거 Elliptic++ 주소 피처 | https://github.com/DukHaanYumCha/Leakage-Resistant-Elliptic_pp | `data/ellipticpp_lr/` |
 | 거래 해시 매핑 | https://www.kaggle.com/datasets/alexbenzik/deanonymized-995-pct-of-elliptic-transactions | `data/elliptic_deanon/` |
