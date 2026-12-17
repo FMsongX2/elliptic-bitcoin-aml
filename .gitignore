@@ -24,7 +24,14 @@ results/m_test_predictions.csv
 __pycache__/
 .DS_Store
 *.log
-report/final_report_latex.pdf
+
+# LaTeX 보조 파일
+report/latex/*.aux
+report/latex/*.out
+report/latex/*.toc
+report/latex/*.pdf
+report/latex/*.fls
+report/latex/*.fdb_latexmk
 
 # 실행 log와 재실행 전 백업 (commit 871d823의 results/, figures/와 같다)
 logs/

@@ -3,8 +3,8 @@
 fig03, fig04는 데이터(data/elliptic)를 읽고, 나머지는 results/의 결과 파일만 읽는다.
 글꼴 문제를 피하려고 그림 안의 글자는 영어로만 쓴다.
 
-실행: python report_checks.py 다음에 python final_report_figures.py
-결과: report/figures/fig01 ~ fig19 (PNG)
+실행: python post_analysis.py, python report_checks.py 다음에 python final_report_figures.py
+결과: report/figures/fig01 ~ fig21 (PNG와 LaTeX용 PDF). 번호는 파일 이름일 뿐이고, 보고서의 그림 번호는 LaTeX이 매긴다
 """
 import json
 
@@ -28,7 +28,7 @@ LIGHT_BLUE, LIGHT_GRAY, LIGHT_ORANGE = "#dfe8f7", "#eef0f3", "#fbe6d8"
 FIRST_BLEND, TUNED_BLEND = "블렌드 (첫 채점, 노트북 설정)", "튜닝 블렌드 (두 번째 채점)"
 
 plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
-                     "axes.grid": True, "grid.color": "#e6e8ec", "axes.axisbelow": True, "savefig.dpi": 200})
+                     "axes.grid": True, "grid.color": "#e6e8ec", "axes.axisbelow": True, "savefig.dpi": 200, "pdf.fonttype": 42})
 
 
 def csv(name):
@@ -41,6 +41,11 @@ def checks():
 
 def blend_summary():
     return json.loads((RES / "blend_extras_summary.json").read_text(encoding="utf-8"))
+
+
+def final_choice():
+    """최종 모델: CV PR-AUC가 0.01 이상 올랐으면 "tuned", 아니면 "base" (post_analysis.py가 정한 값)."""
+    return json.loads((RES / "post_analysis.json").read_text(encoding="utf-8"))["final_model"]["choice"]
 
 
 def e2_time(model):
@@ -63,6 +68,7 @@ def save(fig, name, width=8.6):
         fig.set_size_inches(width, h * width / w)
     fig.tight_layout()
     fig.savefig(OUT / name, bbox_inches="tight")
+    fig.savefig(OUT / name.replace(".png", ".pdf"), bbox_inches="tight", metadata={"CreationDate": None})
     plt.close(fig)
     print("saved", name)
 
@@ -225,7 +231,8 @@ def fig08_models():
     bars = ax.bar(list(scores), list(scores.values()), color=[BLUE] + [GRAY] * 5, width=0.6)
     label_bars(ax, bars)
     ax.axhline(0.065, color="#444", ls="--", lw=1)
-    ax.text(5.45, 0.075, "random 0.065", ha="right", fontsize=9)
+    ax.set_xlim(-0.5, 6.2)
+    ax.text(6.15, 0.075, "random\n0.065", ha="right", fontsize=9)
     ax.set_ylabel("test PR-AUC (steps 35-49)")
     ax.set_ylim(0, 0.7)
     save(fig, "fig08_models.png")
@@ -325,18 +332,22 @@ def fig12_final_model():
     cv = csv("forward_cv_summary.csv").set_index(["model", "variant"])
     blend = csv("blend_tuned_test.csv").set_index(["모델", "기간"])
     fig, (left, right) = plt.subplots(1, 2, figsize=(9, 3.6))
+    fe = csv("fe_summary.csv").set_index(["variant", "model"])["pr_auc"]
+    row, ensemble_cv = ((TUNED_BLEND, blend_summary()["tuning"]["best_both_cv"]) if final_choice() == "tuned"
+                        else (FIRST_BLEND, blend_summary()["base_blend_cv"]))
     x = np.arange(2)
-    label_bars(left, left.bar(x - 0.19, [cv.loc[("LightGBM 기본", "B0 time"), "PR-AUC 평균"], e2_time("LightGBM")["pr_auc"]],
-                              0.36, color=GRAY, label="LightGBM default (57 features)"))
-    label_bars(left, left.bar(x + 0.19, [blend_summary()["base_blend_cv"]["PR-AUC 평균"],
-                                         blend.loc[(FIRST_BLEND, "35~49"), "PR-AUC"]],
-                              0.36, color=BLUE, label="ensemble (149 features)"))
+    series = [("LightGBM default (57 features)", [cv.loc[("LightGBM 기본", "B0 time"), "PR-AUC 평균"], e2_time("LightGBM")["pr_auc"]], GRAY),
+              ("LightGBM regularized (57 features)", [cv.loc[("LightGBM 규제", "B0 time"), "PR-AUC 평균"], fe[("B0 time", "LightGBM 규제")]], GREEN),
+              ("ensemble (149 features)", [ensemble_cv["PR-AUC 평균"], blend.loc[(row, "35~49"), "PR-AUC"]], BLUE)]
+    for i, (name, values, color) in enumerate(series):
+        label_bars(left, left.bar(x + (i - 1) * 0.27, values, 0.25, color=color, label=name), size=8.5)
     left.set_xticks(x, ["time series CV", "test (steps 35-49)"])
     left.set_ylabel("PR-AUC")
-    left.set_ylim(0, 1)
+    left.set_ylim(0, 1.15)
+    left.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
     left.legend(frameon=False, loc="upper right", fontsize=9)
     periods = ["35~42", "43~49"]
-    label_bars(right, right.bar(range(2), [blend.loc[(FIRST_BLEND, p), "PR-AUC"] for p in periods], 0.5,
+    label_bars(right, right.bar(range(2), [blend.loc[(row, p), "PR-AUC"] for p in periods], 0.5,
                                 color=[BLUE, ORANGE]))
     right.set_xticks(range(2), ["test steps 35-42", "test steps 43-49"])
     right.set_ylabel("ensemble PR-AUC")
@@ -349,7 +360,7 @@ def fig13_tuning():
     summary = blend_summary()
     imbalance = csv("blend_imbalance.csv")
     blend = csv("blend_tuned_test.csv").set_index(["모델", "기간"])
-    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(11.5, 3.6), gridspec_kw={"width_ratios": [1.15, 0.9, 1.3]})
+    fig, (left, middle, right) = plt.subplots(1, 3, figsize=(11.5, 3.6), gridspec_kw={"width_ratios": [1.1, 1.15, 1.3]})
     rng = np.random.default_rng(0)
     for i, (model, name) in enumerate([("LightGBM", "LightGBM\n(31 settings)"), ("스코어카드", "scorecard\n(18 settings)")]):
         rows = tuning[tuning["모델"] == model]
@@ -361,6 +372,7 @@ def fig13_tuning():
                  label="best of both combined")
     left.set_xticks([0, 1], ["LightGBM\n(31 settings)", "scorecard\n(18 settings)"])
     left.set_xlim(-0.5, 1.5)
+    left.tick_params(axis="x", labelsize=8.5)
     left.set_ylabel("ensemble CV PR-AUC")
     left.set_ylim(0.72, 0.80)
     left.legend(frameon=False, fontsize=8.5, loc="lower right")
@@ -371,16 +383,16 @@ def fig13_tuning():
     label_bars(middle, middle.bar(x + 0.19, after, 0.36, color=BLUE, label="after tuning"), size=8)
     middle.set_xticks(x, ["CV", "test"])
     middle.set_ylabel("PR-AUC")
-    middle.set_ylim(0, 1.25)
-    middle.legend(frameon=False, fontsize=8.5, loc="upper center")
-    names = {"클래스 가중 balanced (현재)": "class\nweight", "언더샘플링 1:3": "under-\nsample\n1:3",
-             "가중 √(음성/양성) = 2.8": "sqrt\nweight", "언더샘플링 1:1": "under-\nsample\n1:1", "가중 없음": "none"}
+    middle.set_ylim(0, 1)
+    middle.legend(frameon=False, fontsize=8.5, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+    names = {"클래스 가중 balanced (현재)": "class\nweight", "가중 √(음성/양성) = 2.8": "sqrt\nweight",
+             "언더샘플링 1:3": "under-\nsample\n1:3", "가중 없음": "none", "언더샘플링 1:1": "under-\nsample\n1:1"}
     rows = imbalance.set_index("이름").loc[list(names)]
     label_bars(right, right.bar([names[n] for n in rows.index], rows["PR-AUC 평균"], 0.6,
                                 color=[BLUE] + [GRAY] * 4), dy=0.001, size=8)
     right.set_ylabel("ensemble CV PR-AUC")
     right.set_ylim(0.74, 0.79)
-    right.tick_params(axis="x", labelsize=8.5)
+    right.tick_params(axis="x", labelsize=8)
     save(fig, "fig13_tuning.png")
 
 
@@ -456,27 +468,22 @@ def fig16_graph():
 
 # ---------------------------------------------------------------- 43번째 time step 이후
 def fig17_errors():
-    blend = csv("blend_tuned_test.csv").set_index(["모델", "기간"])
-    split = checks()["split"]
-    recall = [blend.loc[(TUNED_BLEND, "35~42"), "잡은 불법"] / split["test_35_42"]["illicit"],
-              blend.loc[(TUNED_BLEND, "43~49"), "잡은 불법"] / split["test_43_49"]["illicit"]]
-    errors = csv("blend_errors_by_shape.csv").fillna(0)
-    shapes = {"입력1·출력1": "1 in,\n1 out", "입력1·출력2": "1 in,\n2 out", "기타": "other"}
-    errors["모양"] = errors["모양"].where(errors["모양"].isin(list(shapes)), "기타")   # 두 모양 밖은 모두 other
-    errors = errors.groupby(["기간", "모양"], as_index=False).sum(numeric_only=True)
+    errors = csv("post_errors_by_shape.csv")
+    errors = errors[errors["model"] == final_choice()]
+    total = errors.groupby("period")[["TP", "FN"]].sum()
+    shapes = {"1in1out": "1 in,\n1 out", "1in2out": "1 in,\n2 out", "other": "other"}
     fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.6), gridspec_kw={"width_ratios": [0.8, 1.2, 1.2]})
+    recall = [total.loc[p, "TP"] / total.loc[p].sum() for p in ("35~42", "43~49")]
     label_bars(axes[0], axes[0].bar(["35-42", "43-49"], recall, 0.5, color=[BLUE, ORANGE]))
     axes[0].set_xlabel("test time steps")
-    axes[0].set_ylabel("recall of tuned ensemble")
+    axes[0].set_ylabel("recall of the ensemble")
     axes[0].set_ylim(0, 1)
     for ax, period, title in [(axes[1], "35~42", "steps 35-42"), (axes[2], "43~49", "steps 43-49")]:
-        rows = errors[errors["기간"] == period].set_index("모양").reindex(list(shapes)).fillna(0)
+        rows = errors[errors["period"] == period].set_index("shape").loc[list(shapes)]
         x = np.arange(len(shapes))
-        for i, (column, name, color) in enumerate([("TP (잡음)", "detected illicit (TP)", BLUE),
-                                                    ("FN (놓침)", "missed illicit (FN)", ORANGE),
-                                                    ("FP (오탐)", "false alarm (FP)", GRAY)]):
-            label_bars(ax, ax.bar(x + (i - 1) * 0.26, rows[column], 0.26, color=color, label=name), fmt="{:.0f}", dy=4,
-                       size=8)
+        for i, (column, name, color) in enumerate([("TP", "detected illicit (TP)", BLUE), ("FN", "missed illicit (FN)", ORANGE),
+                                                    ("FP", "false alarm (FP)", GRAY)]):
+            label_bars(ax, ax.bar(x + (i - 1) * 0.26, rows[column], 0.26, color=color, label=name), fmt="{:.0f}", dy=4, size=8)
         ax.set_xticks(x, list(shapes.values()))
         ax.set_title(title, loc="left", fontsize=10)
         ax.set_ylim(0, 700)
@@ -533,6 +540,49 @@ def fig19_retraining():
     save(fig, "fig19_retraining.png")
 
 
+def fig20_pr_curve():
+    curve = csv("post_pr_curve.csv")
+    topk = csv("post_precision_at_k.csv")
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3.8))
+    for period, name, color in [("35~49", "steps 35-49 (all test)", DARK), ("35~42", "steps 35-42", BLUE), ("43~49", "steps 43-49", ORANGE)]:
+        rows = curve[curve["period"] == period].sort_values(["recall", "precision"], ascending=[True, False])
+        base = rows["base_rate"].iloc[0]
+        left.plot(rows["recall"], rows["precision"], color=color, lw=1.8, label=f"{name}, random {base:.3f}")
+        left.axhline(base, color=color, ls=":", lw=1.2)
+        k = topk[topk["period"] == period]
+        right.plot(range(len(k)), k["precision"], color=color, marker="o", lw=1.8, label=name)
+        for i, v in enumerate(k["precision"]):
+            right.text(i, v + (-0.09 if period == "35~49" else 0.035), f"{v:.2f}", color=color, fontsize=8.5, ha="center")
+    left.set_xlabel("recall")
+    left.set_ylabel("precision")
+    left.set_xlim(0, 1)
+    left.set_ylim(0, 1.03)
+    left.legend(frameon=False, fontsize=8.5, loc="lower left", bbox_to_anchor=(0.0, 0.1))
+    right.set_xticks(range(5), ["50", "100", "200", "500", "1000"])
+    right.set_xlabel("k (transactions with the highest scores)")
+    right.set_ylabel("precision@k")
+    right.set_ylim(0, 1.12)
+    right.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+    save(fig, "fig20_pr_curve.png")
+
+
+def fig21_retrain_ensemble():
+    d = csv("post_retrain.csv")
+    fig, ax = plt.subplots(figsize=(8.6, 3.4))
+    for column, name, color, style in [("static", "trained once (steps 1-34)", GRAY, "-"),
+                                       ("retrain_lag1", "retrained, labels up to t-1", BLUE, "-"),
+                                       ("retrain_lag2", "retrained, labels up to t-2", GREEN, "--")]:
+        ax.plot(d["test_step"], d[column], color=color, ls=style, marker="o", markersize=4, label=name)
+    ax.axvline(DARK_MARKET_STEP - 0.5, color="#444", ls="--", lw=1)
+    ax.text(DARK_MARKET_STEP - 0.4, 1.03, "step 43", fontsize=9)
+    ax.set_xlabel("test time step")
+    ax.set_ylabel("ensemble PR-AUC per step")
+    ax.set_ylim(0, 1.1)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.legend(frameon=False, fontsize=9, loc="lower left")
+    save(fig, "fig21_retrain_ensemble.png")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     df = load_dataset(labeled_only=True)
@@ -555,6 +605,8 @@ def main():
     fig17_errors()
     fig18_shift_cause()
     fig19_retraining()
+    fig20_pr_curve()
+    fig21_retrain_ensemble()
 
 
 if __name__ == "__main__":
