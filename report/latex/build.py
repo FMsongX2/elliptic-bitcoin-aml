@@ -2,6 +2,7 @@
 
   report/final_report.md           원래 원고 (고치지 않는다)
   report/latex/edits.py            수정 목록 (위치, 기존 문장, 새 문장)
+  report/latex/edits_style.py      문체만 고치는 목록 (im-not-ai 기준)
   → report/final_report_revised.md 수정한 원고
   → report/latex/main.tex          LaTeX 원고
   → report/final_report_latex.pdf  보고서
@@ -19,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import md2tex  # noqa: E402
+import edits_style  # noqa: E402
 from edits import EDITS, TABLE_SPEC  # noqa: E402
 
 src = (HERE.parent / "final_report.md").read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -29,6 +31,7 @@ for e in EDITS:
         if n != 1:
             raise SystemExit(f"기존 문장이 {n}번 나온다 [{e['where']}]: {e['old'][:70]}")
         md = md.replace(e["old"], e["new"])
+md = edits_style.apply(md)
 (HERE.parent / "final_report_revised.md").write_text(md, encoding="utf-8")
 
 front, body = re.match(r"---\n(.*?)\n---\n(.*)", md, re.S).groups()
@@ -61,6 +64,7 @@ num = {k: {m[0]: m[1] for m in re.findall(rf"\\newlabel\{{{k}:(\d+)\}}\{{\{{(\d+
 def final(s):
     s = re.sub(r"그림 (\d+)", lambda m: f"그림 {num['fig'].get(m[1], m[1])}", s)
     s = re.sub(r"표 (\d+)(?!개|건)", lambda m: f"표 {num['tab'].get(m[1], m[1])}", s)
+    s = re.sub(r"((?:그림|표) \d*[013678])와", r"\1과", re.sub(r"((?:그림|표) \d*[2459])과", r"\1와", s))
     return re.sub(r"식 \((\d+)\)", lambda m: f"식 ({num['eq'].get(m[1], m[1])})", s)
 
 
@@ -73,5 +77,7 @@ for k, name in (("fig", "그림"), ("tab", "표"), ("eq", "식")):
     old = len(re.findall({"fig": r"!\[그림 \d+\.", "tab": r"^: 표 \d+\.", "eq": r"\\tag\{\d+\}"}[k], src, re.M))
     rows.append(f"| {name} | " + ", ".join(f"{a if int(a) <= old else '추가'} → {b}" for a, b in sorted(num[k].items(), key=lambda t: int(t[1]))) + " |")
 rows += ["", "## 문장", "", "| 위치 | 기존 문장 | 새 문장 |", "|---|---|---|"]
-rows += [f"| {e['where']} | {cell(e.get('show_old', e.get('old', '')))} | {cell(final(e.get('show_new', e['new'])))} |" for e in EDITS]
+rows += [f"| {e['where']} | {cell(e.get('show_old', e.get('old', '')))} | {cell(final(edits_style.soft(e.get('show_new', e['new']))))} |" for e in EDITS]
+rows += ["", "## 문체만 고친 문장", "", "내용과 수치는 그대로 두고 표현만 고쳤다. 위 표의 새 문장에는 이미 반영되어 있어, 기존 보고서에 있던 문장만 적는다.", "", "| 기존 | 새 문장 |", "|---|---|"]
+rows += [f"| {cell(a)} | {cell(final(b))} |" for a, b in edits_style.STYLE if a in src]
 (ROOT / "REPORT_EDITS.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
